@@ -3,7 +3,12 @@
 Versions follow SemVer (`dolphin/version.txt`; owner decision D3). Customer x64, customer x86 and technician x64 are
 released together. Each entry has a short Persian note for customers.
 
-## 2.3.0 (not released; technician test build first)
+## 2.3.0 — technician only (2026-12-01, portal ADR-0019); customer apps stay on 2.2.1
+
+The owner tried the test build 2.3.0-dev.56 and asked for the technician app alone on the portal. Built again from the
+same app code as exactly 2.3.0 and published as `ghcr.io/…/dolphin-connect-client-files:technician-2.3.0` (source:
+git tag `technician-v2.3.0`). No GitHub release. The customer change below ships with a later release of all three,
+which must be numbered above 2.3.0.
 
 Owner's report on the technician app (2026-11-30). Needs portal 2.6.0 for the new lists. Checked: Dart analysis, the
 Flutter tests under `test/dolphin`, Python tests, `dolphin_system_core.rs` tests, `cargo check --features flutter`.

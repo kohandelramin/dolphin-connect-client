@@ -86,6 +86,21 @@ class BuildWorkflowTest(unittest.TestCase):
         for name in ("check", "bridge", "analyze-and-test"):
             self.assertNotIn("if:", job(BUILD, name))
 
+    def test_a_technician_release_publishes_one_exe_under_a_tag_the_portal_never_follows(self):
+        # Portal ADR-0019: no GitHub release and no X.Y.Z package tag, so customers cannot receive it.
+        publish = whole_job(BUILD, "publish-technician")
+        self.assertIn("\n    if: inputs.profile == 'production' && inputs.technician-release\n", publish)
+        needs = re.search(r"    needs: \[([^\]]*)\]", publish).group(1)
+        self.assertEqual([n.strip() for n in needs.split(",")], ["guard", "check", "analyze-and-test", "build-windows"])
+        for text in ("always()", "!cancelled()", "continue-on-error", "gh release", "contents: write"):
+            self.assertNotIn(text, publish)
+        self.assertIn('tag="technician-$DOLPHIN_VERSION"', publish)
+        self.assertEqual(publish.count("oras tag "), 1)
+        self.assertIn('oras tag "$repo:$staging" "$tag"', publish)
+        self.assertIn('if oras manifest fetch "$repo:$tag"', publish)
+        self.assertIn("diff -u expected.txt pushed.txt", publish)
+        self.assertIn('--technician-release "$TECHNICIAN_RELEASE"', BUILD)
+
     def test_a_release_puts_the_exes_on_ghcr_for_the_portal(self):
         # Portal ADR-0014: the portal fetches the pinned exes from this package by their SHA-256.
         release = BUILD.split("\n  release:\n", 1)[1]

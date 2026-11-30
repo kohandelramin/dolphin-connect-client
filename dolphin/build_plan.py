@@ -58,11 +58,17 @@ def version(base, tag, run):
     return v, f"{base}.{run}"
 
 
-def plan(profile, builds, tag, base, run):
+def plan(profile, builds, tag, base, run, technician_release=False):
     if tag and profile != "production":
         raise ValueError("Releases are production builds only.")
+    if technician_release and (profile != "production" or tag):
+        raise ValueError("A technician-only release is a production build without a release tag.")
     x64, x86 = select(profile, builds, tag)
     v, file_version = version(base, tag, run)
+    if technician_release:
+        # Portal ADR-0019: only the technician app goes live. It reports X.Y.Z exactly (a -dev.N build would offer
+        # itself as an update every time); no GitHub release is made, so customers cannot receive it.
+        x64, x86, v = ["technician"], False, base
     return {
         "x64": json.dumps(x64),
         "x86": "true" if x86 else "false",
@@ -107,6 +113,7 @@ def main(argv, root=ROOT):
     p.add_argument("--profile", required=True, choices=("dev", "production"))
     p.add_argument("--builds", required=True)
     p.add_argument("--tag", default="")
+    p.add_argument("--technician-release", choices=("true", "false", ""), default="false")
     p.add_argument("--run", required=True, type=int)
     s = sub.add_parser("pubspec")
     s.add_argument("--run", required=True, type=int)
@@ -128,7 +135,7 @@ def main(argv, root=ROOT):
                 f.write(new_rc)
             print(f"flutter/pubspec.yaml: version {base}+{args.run}; Runner.rc: FileVersion {file_version}, ProductVersion {args.version}")
             return 0
-        out = plan(args.profile, args.builds, args.tag, base, args.run)
+        out = plan(args.profile, args.builds, args.tag, base, args.run, args.technician_release == "true")
     except ValueError as e:
         print(e, file=sys.stderr)
         return 1

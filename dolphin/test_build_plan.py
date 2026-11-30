@@ -32,6 +32,27 @@ class SelectTest(unittest.TestCase):
         p = b.plan("production", "technician-x64", "", "2.2.0", 31)
         self.assertEqual((p["x64"], p["x86"], p["version"]), ('["technician"]', "false", "2.2.0-dev.31"))
 
+    def test_a_technician_release_builds_only_the_technician_with_the_exact_version(self):
+        # Portal ADR-0019 (owner 2026-12-01): only the technician app goes live. The exe must report X.Y.Z, not
+        # -dev.N, or it would offer itself as an update forever.
+        for builds in b.BUILDS:
+            p = b.plan("production", builds, "", "2.3.0", 60, technician_release=True)
+            self.assertEqual((p["x64"], p["x86"], p["version"], p["file_version"], p["prerelease"]),
+                             ('["technician"]', "false", "2.3.0", "2.3.0.60", "false"))
+
+    def test_a_technician_release_is_production_only_and_never_with_a_release_tag(self):
+        for profile, tag in (("dev", ""), ("production", "v2.3.0")):
+            with self.assertRaises(ValueError, msg=(profile, tag)):
+                b.plan(profile, "technician-x64", tag, "2.3.0", 1, technician_release=True)
+
+    def test_main_takes_the_technician_release_flag_as_the_workflow_writes_it(self):
+        for flag, version in (("true", "version=" + b.read_base()), ("false", "version=" + b.read_base() + "-dev.7")):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(b.main(["plan", "--profile", "production", "--builds", "technician-x64", "--run", "7",
+                                         "--technician-release", flag]), 0)
+            self.assertIn(version, out.getvalue().splitlines())
+
     def test_an_unknown_choice_is_refused(self):
         with self.assertRaises(ValueError):
             b.select("dev", "everything")
