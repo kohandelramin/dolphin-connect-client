@@ -32,6 +32,8 @@ import 'package:flutter_hbb/dolphin/network_status.dart';
 import 'package:flutter_hbb/dolphin/presence.dart';
 import 'package:flutter_hbb/dolphin/printer.dart';
 import 'package:flutter_hbb/dolphin/recent_sessions.dart';
+import 'package:flutter_hbb/dolphin/tech/api.dart' show ConsentMode, NewPc, OrganizationDetail, OrganizationRow;
+import 'package:flutter_hbb/dolphin/tech_ui/add_pc.dart';
 import 'package:flutter_hbb/dolphin/share.dart';
 import 'package:flutter_hbb/dolphin/sound.dart';
 import 'package:flutter_hbb/dolphin/switches.dart';
@@ -677,6 +679,64 @@ void main() {
     });
     await _shot(tester, '121-orgs-admin', win, TechShell(model: m), theme: light);
     await done(m);
+
+    for (final (name, theme) in [('140-states-tiles-light', light), ('141-states-tiles-dark', dark)]) {
+      final statesPortal = h.samplePortal();
+      statesPortal.on('GET /computers', (_) => h.computersPage([
+            h.samplePcs[0],
+            {...h.samplePcs[2], 'shareStopped': true},
+            {...h.samplePcs[4], 'online': false, 'appClosed': true},
+            h.samplePcs[6],
+          ]));
+      m = await model(portal: statesPortal);
+      await _shot(tester, name, win, TechShell(model: m), theme: theme);
+      await done(m);
+      m = await model(portal: statesPortal, view: 'list');
+      await _shot(tester, name.replaceAll('tiles', 'list'), win, TechShell(model: m), theme: theme);
+      await done(m);
+    }
+
+    const addOrg = OrganizationDetail(
+        OrganizationRow(
+            id: '11111111-1111-4111-8111-111111111111',
+            name: 'نمایندگی گردش‌کار',
+            color: '#1d4ed8',
+            consentMode: ConsentMode.click,
+            active: true),
+        customers: []);
+    for (final (name, theme, org) in [
+      ('142-add-pc-choose-org-light', light, null),
+      ('143-add-pc-choose-org-dark', dark, null),
+      ('144-add-pc-from-org-light', light, addOrg),
+    ]) {
+      await _shot(
+          tester,
+          name,
+          const Size(560, 760),
+          Center(
+              child: TechAddPcView(
+                  organization: org,
+                  initialId: org == null ? '876543210' : '',
+                  newPcs: const [NewPc('876543210', 'LAPTOP-NEW'), NewPc('765432198', null)],
+                  searchOrganizations: (_) async => const [
+                        OrganizationRow(
+                            id: 'o1',
+                            name: 'نمایندگی گردش‌کار',
+                            color: '#1d4ed8',
+                            consentMode: ConsentMode.click,
+                            active: true,
+                            city: 'تهران'),
+                      ],
+                  loadOrganization: (_) async => addOrg,
+                  onAdd: (_, __, ___, ____) async => null,
+                  onCancel: () {})),
+          // Past the theme change's own animation, so a dark frame is not caught half way from the light one.
+          theme: theme,
+          before: () async {
+            await tester.pump(const Duration(seconds: 1));
+            await tester.pump(const Duration(seconds: 1));
+          });
+    }
 
     for (final (name, theme) in [('122-new-org-light', light), ('123-new-org-dark', dark)]) {
       await _shot(tester, name, const Size(560, 760), Center(child: TechNewOrganizationView(

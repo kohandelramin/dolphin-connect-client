@@ -59,6 +59,21 @@ pub fn heartbeat_share() -> &'static str {
 /// process list is read only where that test applies.
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub fn heartbeat_window() -> &'static str {
+    // A heartbeat goes every 3 s while someone is connected; the process list is read at most every 15 s.
+    static LAST: std::sync::Mutex<Option<(std::time::Instant, &str)>> = std::sync::Mutex::new(None);
+    let mut last = LAST.lock().unwrap();
+    if let Some((at, value)) = *last {
+        if at.elapsed() < std::time::Duration::from_secs(14) {
+            return value;
+        }
+    }
+    let value = read_heartbeat_window();
+    *last = Some((std::time::Instant::now(), value));
+    value
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn read_heartbeat_window() -> &'static str {
     let checked = crate::is_server() && Config::get_option("allow-only-conn-window-open") == "Y";
     let open = !checked || crate::check_process("", !crate::platform::is_root());
     rules::heartbeat_window(checked, open)

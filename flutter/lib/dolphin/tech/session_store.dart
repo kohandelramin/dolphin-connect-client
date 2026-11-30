@@ -86,7 +86,7 @@ class SessionStore extends ChangeNotifier {
     final raw = await _box.read();
     final s = raw == null ? null : StoredSession.tryParse(raw);
     if (s == null) {
-      if (raw != null) await _box.clear();
+      if (raw != null) await _forget();
       _set(null, SignInState.signedOut);
       return;
     }

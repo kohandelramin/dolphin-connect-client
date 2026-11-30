@@ -251,11 +251,13 @@ void main() {
       expect(await box.read(), isNull);
     });
 
-    test('a damaged stored session is dropped', () async {
+    test('a damaged stored session is dropped, with the offline list it left (its stars are one person\'s)', () async {
+      await cacheBox.write('the last account\'s list');
       await box.write('{"token": 5}');
       await store.load();
       expect(store.state, SignInState.signedOut);
       expect(await box.read(), isNull);
+      expect(await cacheBox.read(), isNull);
     });
 
     test('updateRustdeskId keeps the new ID; toString never shows the token', () async {
