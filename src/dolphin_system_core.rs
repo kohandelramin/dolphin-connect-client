@@ -195,6 +195,16 @@ pub fn sharing_stopped(share_toggle: SwitchMode, option: &str) -> bool {
     share_toggle != SwitchMode::Hidden && option == "Y"
 }
 
+/// The heartbeat's `dolphin_window` field: "closed" when a connection would be refused because the window is not open
+/// (`allow-only-conn-window-open`, checked only in an installed app's server), so «رایانه‌ها» does not call it «در دسترس».
+pub fn heartbeat_window(checked: bool, window_open: bool) -> &'static str {
+    if checked && !window_open {
+        "closed"
+    } else {
+        "open"
+    }
+}
+
 /// The heartbeat's `dolphin_share` field, so «رایانه‌ها» can show «اشتراک متوقف».
 pub fn heartbeat_share(stopped: bool) -> &'static str {
     if stopped {
@@ -561,6 +571,10 @@ mod tests {
         assert!(!sharing_stopped(SwitchMode::Hidden, "Y")); // the control is gone: an old Y must not lock the PC
         assert!(!sharing_stopped(SwitchMode::Available, ""));
         assert!(!sharing_stopped(SwitchMode::Available, "N"));
+        // As Connection::on_open: only where the window is checked does a closed one refuse.
+        assert_eq!(heartbeat_window(true, false), "closed");
+        assert_eq!(heartbeat_window(true, true), "open");
+        assert_eq!(heartbeat_window(false, false), "open"); // portable: the server lives as long as the window
         assert_eq!(heartbeat_share(true), "stopped");
         assert_eq!(heartbeat_share(false), "on");
     }

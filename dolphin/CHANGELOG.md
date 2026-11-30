@@ -3,6 +3,22 @@
 Versions follow SemVer (`dolphin/version.txt`; owner decision D3). Customer x64, customer x86 and technician x64 are
 released together. Each entry has a short Persian note for customers.
 
+## Unreleased
+
+Owner's report on the technician app (2026-11-30). Needs portal 2.6.0 for the new lists. Checked: Dart analysis, the
+Flutter tests under `test/dolphin`, Python tests, `dolphin_system_core.rs` tests, `cargo check --features flutter`.
+Not built into an exe, not run on a PC; the x86 build was not compiled here.
+
+- Technician: «همه‌ی برچسب‌ها» / «همه‌ی سازمان‌ها» now work, and both menus offer every choice while a filter is on.
+  «برداشتن فیلترها» clears the search too.
+- Technician: «افزودن رایانه» on an organization, and «تازه باز شده» on «رایانه‌ها» with «افزودن به سازمان».
+- Technician: «اخیر و علاقه‌مندی» is the signed-in account's own (from the portal) and refreshes with the list. It was
+  this Windows profile's session history, read once at sign-in. Offline it shows the cached favourites only.
+- Technician: «اشتراک متوقف» and «برنامه بسته است» have their own status mark instead of green or «خاموش».
+- **Customer apps (x64 and x86):** the heartbeat reports `dolphin_window` "closed" while an installed app would refuse a
+  connection because its window is not open.
+  Persian: «وضعیت «در دسترس» رایانه‌ها دقیق‌تر شد.»
+
 ## 2.2.1 — ۲۵ آبان ۱۴۰۵ (2026-11-16)
 
 Technician fixes; the owner tried the test build 2.2.1-dev.54 (run 43841617956) on a PC and approved the release. The

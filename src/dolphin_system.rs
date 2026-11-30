@@ -55,6 +55,15 @@ pub fn heartbeat_share() -> &'static str {
     rules::heartbeat_share(sharing_stopped())
 }
 
+/// The heartbeat's `dolphin_window` value, from the very test `Connection::on_open` refuses by (x64 and x86). The
+/// process list is read only where that test applies.
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+pub fn heartbeat_window() -> &'static str {
+    let checked = crate::is_server() && Config::get_option("allow-only-conn-window-open") == "Y";
+    let open = !checked || crate::check_process("", !crate::platform::is_root());
+    rules::heartbeat_window(checked, open)
+}
+
 /// Server process, at a file-transfer login: the folder the file manager opens first (DD-12).
 pub fn login_dir(client_dir: String) -> String {
     let mode = switch(&Config::get_option(rules::SWITCHES_OPTION), rules::SWITCH_RECEIVE_FOLDER);

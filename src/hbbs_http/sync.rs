@@ -256,6 +256,8 @@ async fn start_hbbs_sync_async() {
                 #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 {
                     v["dolphin_share"] = json!(crate::dolphin_system::heartbeat_share());
+                    // "closed" while this installed app would refuse a connection for want of its window.
+                    v["dolphin_window"] = json!(crate::dolphin_system::heartbeat_window());
                 }
                 // Dolphin Connect (DD-24): "bad" while the last strategy was refused, so the portal audits it.
                 if let Some(sig) = crate::dolphin_strategy::heartbeat_sig() {

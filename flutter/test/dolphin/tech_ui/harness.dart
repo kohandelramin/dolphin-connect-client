@@ -297,7 +297,11 @@ FakePortal samplePortal() {
   p.on('GET /computers', (_) => computersPage());
   p.on('GET /config', (_) => configJson());
   p.on('GET /computers/quick', (_) => {'rows': [samplePcs[0], samplePcs[1], samplePcs[3]]});
-  p.on('GET /computers/new', (_) => {'rows': <Object>[]});
+  p.on('GET /computers/new', (_) => {
+        'rows': [
+          {'rustdeskId': '876543210', 'hostname': 'LAPTOP-NEW', 'lastSeenAt': _ago(const Duration(minutes: 1))}
+        ]
+      });
   p.on('GET /notifications', (_) => <Object>[]);
   p.on('GET /requests', (req) {
     final scope = req.url.queryParameters['scope'];
