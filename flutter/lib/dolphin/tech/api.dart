@@ -191,18 +191,33 @@ class ComputerCounts {
       ComputerCounts(_int(m, 'matching'), _int(m, 'online'), _int(m, 'favorite'));
 }
 
+/// What the filter menus offer, from the whole list: never only the rows the current filter left.
+class ComputerFilters {
+  final List<String> tags;
+  final List<({String id, String name})> organizations;
+  const ComputerFilters(this.tags, this.organizations);
+
+  factory ComputerFilters.fromJson(Map<String, dynamic> m) => ComputerFilters(
+        _strList(m, 'tags'),
+        _list(m['organizations'], 'organizations', (o) => (id: _str(o, 'id'), name: _str(o, 'name'))),
+      );
+}
+
 class ComputerPage {
   final List<Computer> rows;
 
   /// Opaque; null on the last page.
   final String? next;
   final ComputerCounts counts;
-  const ComputerPage(this.rows, this.next, this.counts);
+  /// Sent with a first page; null from a portal before 2.6.0.
+  final ComputerFilters? filters;
+  const ComputerPage(this.rows, this.next, this.counts, {this.filters});
 
   factory ComputerPage.fromJson(Map<String, dynamic> m) => ComputerPage(
         _list(m['rows'], 'rows', Computer.fromJson),
         _strN(m, 'next'),
         m['counts'] == null ? ComputerCounts.zero : ComputerCounts.fromJson(_map(m['counts'], 'counts')),
+        filters: m['filters'] == null ? null : ComputerFilters.fromJson(_map(m['filters'], 'filters')),
       );
 }
 

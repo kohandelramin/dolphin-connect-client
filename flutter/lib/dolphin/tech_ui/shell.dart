@@ -57,10 +57,16 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
     super.initState();
     m.prompts = this;
     session.addListener(_onSession);
+    m.dashboard.addListener(_onQuery);
     _onSession();
     m.platform.downloadsDir().then((d) {
       if (mounted) setState(() => _downloads = d.path);
     }, onError: (_) {});
+  }
+
+  /// The header's search field follows the query when something else empties it («برداشتن فیلترها», sign-out).
+  void _onQuery() {
+    if (m.dashboard.query.q.isEmpty && _search.text.isNotEmpty) _search.clear();
   }
 
   void _onSession() {
@@ -85,6 +91,7 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
   @override
   void dispose() {
     session.removeListener(_onSession);
+    m.dashboard.removeListener(_onQuery);
     if (identical(m.prompts, this)) m.prompts = null;
     _search.dispose();
     _searchFocus.dispose();

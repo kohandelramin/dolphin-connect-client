@@ -161,14 +161,28 @@ class DashboardController extends ChangeNotifier {
   /// The recent strip (TD-5).
   List<RecentPc> get recent => _recent;
 
-  /// Every tag on the shown PCs, for the tag filter.
-  List<String> get tags {
-    final s = <String>{};
-    for (final c in _items) {
-      s.addAll(c.tags);
-    }
-    return s.toList()..sort();
+  ComputerFilters? _filters;
+  final _seenTags = <String>{};
+  final _seenOrgs = <String, String>{};
+
+  /// The tag menu's choices: the portal's, else (an older portal) every tag seen since sign-in.
+  List<String> get tags => _filters?.tags ?? (_seenTags.toList()..sort());
+
+  /// The organization menu's choices, id to name, in the same way.
+  Map<String, String> get organizationChoices {
+    final f = _filters;
+    return f == null ? _seenOrgs : {for (final o in f.organizations) o.id: o.name};
   }
+
+  void _remember(Iterable<Computer> rows) {
+    for (final c in rows) {
+      _seenTags.addAll(c.tags);
+      if (c.organization.id.isNotEmpty) _seenOrgs[c.organization.id] = c.organization.name;
+    }
+  }
+
+  /// «برداشتن فیلترها»: search, view, tag and organization at once; the sort stays.
+  void clearFilters() => _requery(ComputerQuery(sort: _query.sort, ascending: _query.ascending));
 
   void _changed() {
     if (!_disposed) notifyListeners();
@@ -184,6 +198,8 @@ class DashboardController extends ChangeNotifier {
       final page = await connection.track(() => repo.computers(_query));
       if (gen != _generation || _disposed) return;
       _items = page.rows;
+      _remember(page.rows);
+      _filters = page.filters ?? _filters;
       _counts = page.counts;
       _next = page.next;
       _pages = 1;
@@ -232,6 +248,7 @@ class DashboardController extends ChangeNotifier {
       if (gen != _generation || _disposed) return;
       final known = _items.map((c) => c.id).toSet();
       _items = [..._items, ...page.rows.where((c) => !known.contains(c.id))];
+      _remember(page.rows);
       _counts = page.counts;
       _next = page.next;
       _pages++;
@@ -266,10 +283,12 @@ class DashboardController extends ChangeNotifier {
           if (seen.add(c.id)) rows.add(c);
         }
         counts = page.counts;
+        _filters = page.filters ?? _filters;
         cursor = page.next;
         read++;
       } while (cursor != null && read < pages);
       _items = rows;
+      _remember(rows);
       _counts = counts;
       _next = cursor;
       _pages = read;
@@ -387,6 +406,9 @@ class DashboardController extends ChangeNotifier {
     stopAutoRefresh();
     _query = const ComputerQuery();
     _items = const [];
+    _filters = null;
+    _seenTags.clear();
+    _seenOrgs.clear();
     _counts = ComputerCounts.zero;
     _next = null;
     _pages = 0;

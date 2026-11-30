@@ -164,6 +164,9 @@ class TechRecentStrip extends StatelessWidget {
   }
 }
 
+/// The «همه…» item's value. Not null: PopupMenuButton takes a null result as «the menu was closed».
+const _kAll = '';
+
 /// The filter row: همه / در دسترس N / ★ علاقه‌مندی / برچسب ▾ / سازمان ▾ / مرتب ▾, then تازه کردن and فهرست / کاشی.
 class TechFilterBar extends StatelessWidget {
   final DashboardController dash;
@@ -176,10 +179,7 @@ class TechFilterBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final q = dash.query;
     final t = tokensOf(context);
-    final orgs = <String, String>{};
-    for (final c in dash.items) {
-      if (c.organization.id.isNotEmpty) orgs[c.organization.id] = c.organization.name;
-    }
+    final orgs = dash.organizationChoices;
     final tags = dash.tags;
     return Row(children: [
       Expanded(
@@ -194,22 +194,22 @@ class TechFilterBar extends StatelessWidget {
               icon: Icons.star,
               selected: q.view == PcView.favorite,
               onTap: () => dash.setView(PcView.favorite)),
-          _menu<String?>(
+          _menu<String>(
             context,
             key: const ValueKey('filter-tag'),
             label: q.tag == null ? 'برچسب' : 'برچسب: ${q.tag}',
             selected: q.tag != null,
-            items: [(null, 'همه‌ی برچسب‌ها'), for (final tag in tags) (tag, tag)],
-            onSelected: dash.setTag,
+            items: [(_kAll, 'همه‌ی برچسب‌ها'), for (final tag in tags) (tag, tag)],
+            onSelected: (v) => dash.setTag(v == _kAll ? null : v),
           ),
-          _menu<String?>(
+          _menu<String>(
             context,
             key: const ValueKey('filter-org'),
             label: q.orgId == null ? 'سازمان' : 'سازمان: ${orgs[q.orgId] ?? '…'}',
             selected: q.orgId != null,
             enabled: !dash.offline,
-            items: [(null, 'همه‌ی سازمان‌ها'), for (final e in orgs.entries) (e.key, e.value)],
-            onSelected: dash.setOrganization,
+            items: [(_kAll, 'همه‌ی سازمان‌ها'), for (final e in orgs.entries) (e.key, e.value)],
+            onSelected: (v) => dash.setOrganization(v == _kAll ? null : v),
           ),
           _menu<PcSort>(
             context,
@@ -655,13 +655,7 @@ class _TechDashboardState extends State<TechDashboard> {
         icon: Icons.computer_outlined,
         text: filtered ? 'رایانه‌ای با این جستجو و فیلترها پیدا نشد.' : 'هنوز رایانه‌ای به دلفین وصل نشده است.',
         action: filtered ? 'برداشتن فیلترها' : null,
-        onAction: filtered
-            ? () {
-                d.setView(PcView.all);
-                d.setTag(null);
-                d.setOrganization(null);
-              }
-            : null,
+        onAction: filtered ? d.clearFilters : null,
       );
     }
     final list = d.viewMode == PcViewMode.tiles
