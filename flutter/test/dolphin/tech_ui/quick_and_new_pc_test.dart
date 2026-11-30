@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/dolphin/tech/api.dart';
+import 'package:flutter_hbb/dolphin/tech/state.dart';
 import 'package:flutter_hbb/dolphin/tech_ui/shell.dart';
 import 'package:flutter_hbb/dolphin/tech_ui/shell_model.dart';
 import 'package:flutter_hbb/dolphin/tech_ui/widgets.dart';
@@ -149,6 +150,23 @@ void main() {
     expect(find.text('این رایانه به سازمان دیگری وصل است.'), findsOneWidget);
     expect(find.byKey(const ValueKey('tech-add-pc')), findsOneWidget);
     expectAllTextReadable(tester);
+    await close(tester, m);
+  });
+
+  testWidgets('the list says why first, so a long label cannot cut it off; the ID hint reads left to right',
+      (tester) async {
+    final portal = portalWith();
+    portal.on('GET /computers', (_) => computersPage([
+          {...samplePcs[4], 'online': false, 'appClosed': true}
+        ]));
+    final m = await pumpShell(tester, portal);
+    await tester.runAsync(() => m.dashboard.setViewMode(PcViewMode.list));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('· برنامه بسته است · '), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('new-pc-add-876543210')));
+    await settle(tester);
+    final id = tester.widget<TextField>(find.byKey(const ValueKey('addpc-id')));
+    expect(id.decoration!.hintTextDirection, TextDirection.ltr);
     await close(tester, m);
   });
 

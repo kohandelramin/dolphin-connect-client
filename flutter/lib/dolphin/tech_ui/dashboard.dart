@@ -528,10 +528,11 @@ class PcList extends StatelessWidget {
         : session != null
             ? (session.mine ? 'در جلسه با شما' : 'در جلسه با ${session.staffName}')
             : (pc.lastSeenAt == null ? '' : agoFa(pc.lastSeenAt!, now));
+    // Why it would refuse comes first: the column is narrow and cuts the end off.
     final sub = [
-      if (host.isNotEmpty && label.isNotEmpty) label,
       if (pc.shareStopped) 'اشتراک متوقف',
       if (state == PcState.closed) pcStateLabel(state),
+      if (host.isNotEmpty && label.isNotEmpty) label,
     ].join(' · ');
     return Material(
       color: pc.id == selectedId ? t.surfaceAlt : t.surface,

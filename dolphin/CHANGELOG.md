@@ -3,7 +3,7 @@
 Versions follow SemVer (`dolphin/version.txt`; owner decision D3). Customer x64, customer x86 and technician x64 are
 released together. Each entry has a short Persian note for customers.
 
-## Unreleased
+## 2.3.0 (not released; technician test build first)
 
 Owner's report on the technician app (2026-11-30). Needs portal 2.6.0 for the new lists. Checked: Dart analysis, the
 Flutter tests under `test/dolphin`, Python tests, `dolphin_system_core.rs` tests, `cargo check --features flutter`.

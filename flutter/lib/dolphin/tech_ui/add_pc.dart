@@ -139,7 +139,8 @@ class _TechAddPcViewState extends State<TechAddPcView> {
             style: style,
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _submit(),
-            decoration: techField(context, hint: '123 456 789').copyWith(counterText: ''),
+            decoration: techField(context, hint: '123 456 789')
+                .copyWith(counterText: '', hintTextDirection: TextDirection.ltr),
           ),
           if (widget.newPcs.isNotEmpty) ...[
             const SizedBox(height: 6),
