@@ -552,7 +552,7 @@ void main() {
       late TechShellModel m;
       await tester.runAsync(() async {
         final s = h.servicesOn(portal ?? h.samplePortal(),
-            launcher: h.RecLauncher(recent: ['194052361', '305118742', '520334108']),
+            launcher: h.RecLauncher(),
             prefs: MemoryPrefs({'dolphin-tech-view': view}));
         if (signedIn) {
           await h.signIn(s);

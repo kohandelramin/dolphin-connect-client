@@ -17,7 +17,6 @@ const pc = PcRef(pcId, '123456789', 'پذیرش');
 class FakeLauncher implements SessionLauncher {
   final opened = <(String, String?)>[];
   String id = '987654321';
-  List<String> recents = const [];
   bool fail = false;
   @override
   Future<void> open(String rustdeskId, {String? password}) async {
@@ -27,8 +26,6 @@ class FakeLauncher implements SessionLauncher {
 
   @override
   Future<String> myId() async => id;
-  @override
-  Future<List<String>> recentIds({int limit = 5}) async => recents.take(limit).toList();
 }
 
 class FakeDemo implements DemoStarter {
@@ -180,7 +177,7 @@ void main() {
     });
   });
 
-  group('call actions and recent', () {
+  group('call actions', () {
     test('end with reason and note, snippet used', () async {
       portal.on('POST /calls/$reqId/end', (_) => {'ok': true});
       portal.on('POST /snippets/n1/used', (_) => {'ok': true});
@@ -190,22 +187,6 @@ void main() {
       expect(portal.body(portal.requests[1]), {'rustdeskId': '123456789'});
     });
 
-    test('recent: the app\'s own IDs joined with the known PCs, duplicates and bad IDs dropped', () async {
-      launcher.recents = ['123456789', 'bad id', '555666777', '123456789'];
-      final known = [Computer.fromJson(pcJson(pcId))];
-      final r = await actions.recent(known);
-      expect(r.map((x) => x.rustdeskId), ['123456789', '555666777']);
-      expect(r.first.displayName, 'پذیرش');
-      expect(r.last.computer, isNull);
-      expect(r.last.displayName, '555666777');
-    });
-
-    test('recent from the offline cache', () async {
-      launcher.recents = ['123456789'];
-      final snap = OfflineSnapshot([CachedComputer.of(Computer.fromJson(pcJson(pcId)))], DateTime(2026));
-      final r = await actions.recentOffline(snap);
-      expect(r.single.computer!.fromCache, isTrue);
-    });
   });
 
   group('repository', () {

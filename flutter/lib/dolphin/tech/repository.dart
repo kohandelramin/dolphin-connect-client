@@ -44,6 +44,10 @@ class TechRepository {
   }
 
   Future<ComputerDetail> computer(String id) => api.computer(id);
+  Future<List<Computer>> quickComputers() => api.quickComputers();
+  Future<List<NewPc>> newPcs() => api.newPcs();
+  Future<String> addComputer(String organizationId, String rustdeskId, {String? label, String? customerUserId}) =>
+      api.addComputer(organizationId, rustdeskId, label: label, customerUserId: customerUserId);
 
   /// Saves the star on the portal, then in the offline cache. Returns the state the portal saved.
   Future<bool> setFavorite(String id, bool on) async {

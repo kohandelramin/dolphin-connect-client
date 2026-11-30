@@ -19,7 +19,7 @@ void main() {
 
   setUp(() async {
     portal = samplePortal();
-    launcher = RecLauncher(recent: ['194052361']);
+    launcher = RecLauncher();
     platform = FakePlatform();
     prompts = AnswerPrompts();
     final s = servicesOn(portal, launcher: launcher);
@@ -43,7 +43,7 @@ void main() {
     expect(m.myCalls.rows.single.subject, 'آموزش گزارش فروش');
     expect(m.config.callReasons.length, 4);
     expect(DolphinTheme.active.value.light.primary.value, 0xFF0B4FB8);
-    expect(m.dashboard.recent.single.computer!.id, 'pc-1');
+    expect(m.dashboard.quick.map((c) => c.id), ['pc-1', 'pc-2', 'pc-4']);
     await m.signOut();
     expect(DolphinTheme.active.value, DolphinThemeSet.builtIn);
     expect(m.dashboard.items, isEmpty);

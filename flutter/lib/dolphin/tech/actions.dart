@@ -1,6 +1,5 @@
 import '../panel_bridge.dart' show panelCodePattern, panelIdPattern;
 import 'api.dart';
-import 'cache.dart';
 
 /// Plan 19: what the technician does to a PC from the native app. «اتصال» first opens the call on the portal (POST
 /// /calls: the same checks, authorization and audit as the web's «اتصال»), then opens the remote session to the PC's
@@ -20,7 +19,6 @@ abstract class SessionLauncher {
   Future<String> myId();
 
   /// The Dolphin Connect IDs of the last sessions this app opened, newest first (the app's own history).
-  Future<List<String>> recentIds({int limit = 5});
 }
 
 /// «ارائه دمو» (D1–D2): what happens after the portal authorized the demo. p19-demo implements it (reverse
@@ -96,27 +94,6 @@ const kMsgBadId = 'شناسه‌ی این رایانه درست نیست.';
 String? cleanCode(String typed) {
   final c = typed.replaceAll(RegExp(r'[\s-]'), '');
   return panelCodePattern.hasMatch(c) ? c : null;
-}
-
-/// A recent session joined with what the list knows about that PC (null when the PC is not in the list).
-class RecentPc {
-  final String rustdeskId;
-  final Computer? computer;
-  const RecentPc(this.rustdeskId, this.computer);
-  String get displayName => computer?.displayName ?? rustdeskId;
-}
-
-/// The recent strip: [ids] newest first, each with its PC from [known] (live rows or the offline cache).
-List<RecentPc> joinRecent(List<String> ids, Iterable<Computer> known) {
-  final byId = <String, Computer>{};
-  for (final c in known) {
-    byId.putIfAbsent(c.rustdeskId, () => c);
-  }
-  final seen = <String>{};
-  return [
-    for (final id in ids)
-      if (seen.add(id)) RecentPc(id, byId[id]),
-  ];
 }
 
 class TechActions {
@@ -256,20 +233,4 @@ class TechActions {
 
   /// Audits a pasted ready-made text (never its body).
   Future<void> snippetUsed(String snippetId, String rustdeskId) => api.snippetUsed(snippetId, rustdeskId: rustdeskId);
-
-  // -- recent
-
-  /// The recent strip: the app's last sessions, joined with the PCs the list knows. Empty when the app cannot say.
-  Future<List<RecentPc>> recent(Iterable<Computer> known, {int limit = 5}) async {
-    try {
-      final ids = await launcher.recentIds(limit: limit);
-      return joinRecent(ids.where(panelIdPattern.hasMatch).take(limit).toList(), known);
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  /// The recent strip from the offline cache.
-  Future<List<RecentPc>> recentOffline(OfflineSnapshot? snap, {int limit = 5}) =>
-      recent((snap?.items ?? const <CachedComputer>[]).map((c) => c.toComputer()), limit: limit);
 }

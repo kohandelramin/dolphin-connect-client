@@ -11,19 +11,23 @@ import '../theme_tokens.dart';
 DolphinThemeTokens tokensOf(BuildContext context) => DolphinTheme.of(Theme.of(context).brightness);
 
 /// What a PC's dot says. The shapes differ too (filled circle, diamond, ring, dashed ring), for colour-blind eyes.
-enum PcState { online, busy, offline, unknown }
+enum PcState { online, busy, stopped, closed, offline, unknown }
 
 /// Online, in another technician's session, off, or unknown (a row from the offline list, TD-2).
 PcState pcStateOf(Computer c) {
   if (c.fromCache) return PcState.unknown;
   final s = c.session;
   if (s != null && !s.mine) return PcState.busy;
-  return c.online ? PcState.online : PcState.offline;
+  if (c.appClosed) return PcState.closed;
+  if (!c.online) return PcState.offline;
+  return c.shareStopped ? PcState.stopped : PcState.online;
 }
 
 String pcStateLabel(PcState s) => switch (s) {
       PcState.online => 'در دسترس',
       PcState.busy => 'در جلسه',
+      PcState.stopped => 'اشتراک متوقف',
+      PcState.closed => 'برنامه بسته است',
       PcState.offline => 'خاموش',
       PcState.unknown => 'وضعیت نامعلوم',
     };
@@ -42,6 +46,15 @@ class TechDot extends StatelessWidget {
       PcState.busy => Transform.rotate(
           angle: 0.785398,
           child: Container(width: size * 0.82, height: size * 0.82, color: t.warning),
+        ),
+      // On, but it would refuse a connection: a ring in the warning colour, with a bar through «توقف اشتراک».
+      PcState.stopped || PcState.closed => Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.warning, width: 2)),
+          child: state == PcState.stopped
+              ? Center(child: Container(width: size / 2, height: 2, color: t.warning))
+              : null,
         ),
       PcState.offline => Container(
           width: size,

@@ -27,25 +27,6 @@ class RustdeskSessionLauncher implements SessionLauncher {
   @override
   Future<String> myId() => bind.mainGetMyId();
 
-  /// The app's own recent sessions: upstream's recent peers (newest first), loaded through its event. Unverified in a
-  /// running build: the event fills `gFFI.recentPeersModel` asynchronously, so this waits up to 2 s for it.
-  @override
-  Future<List<String>> recentIds({int limit = 5}) async {
-    final model = gFFI.recentPeersModel;
-    final done = Completer<void>();
-    void onChange() {
-      if (!done.isCompleted) done.complete();
-    }
-
-    model.addListener(onChange);
-    try {
-      await bind.mainLoadRecentPeers();
-      await done.future.timeout(const Duration(seconds: 2), onTimeout: () {});
-    } finally {
-      model.removeListener(onChange);
-    }
-    return model.peers.map((p) => p.id).take(limit).toList();
-  }
 }
 
 /// [Prefs] in the app's local options (the same store as the side pane's `kDolphinSideOption`): small UI choices

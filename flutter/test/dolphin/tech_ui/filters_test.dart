@@ -46,7 +46,7 @@ void main() {
       await dash.load();
     });
     final actions = PcActions(open: (_) {}, connect: (_) {}, demo: (_) {}, favorite: (_) {}, wake: (_) {}, copyId: (_) {});
-    await tester.pumpWidget(lightApp(Scaffold(body: TechDashboard(dash: dash, actions: actions, connectId: (_) {}))));
+    await tester.pumpWidget(lightApp(Scaffold(body: TechDashboard(dash: dash, actions: actions))));
     return dash;
   }
 

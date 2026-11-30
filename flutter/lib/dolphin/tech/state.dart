@@ -133,7 +133,9 @@ class DashboardController extends ChangeNotifier {
   bool _offline = false;
   DateTime? _lastUpdated;
   String? _error;
-  List<RecentPc> _recent = const [];
+  List<Computer> _quick = const [];
+  List<NewPc> _newPcs = const [];
+  int _extrasRead = 0;
   Timer? _retry;
   int _generation = 0;
   bool _disposed = false;
@@ -158,8 +160,30 @@ class DashboardController extends ChangeNotifier {
   /// The last failure in Persian (portal away without a cache, a refusal), null otherwise.
   String? get error => _error;
 
-  /// The recent strip (TD-5).
-  List<RecentPc> get recent => _recent;
+  /// «اخیر و علاقه‌مندی» (TD-5): the signed-in account's own, from the portal; empty while it is away.
+  List<Computer> get quick => _offline ? const [] : _quick;
+
+  /// «تازه باز شده»; empty while the portal is away.
+  List<NewPc> get newPcs => _offline ? const [] : _newPcs;
+
+  /// Reads both strips again. Each keeps what it had when its read fails (a portal before 2.6.0 has neither); the list's
+  /// own load is what says the portal is away.
+  Future<void> loadExtras() async {
+    final read = ++_extrasRead;
+    Future<void> one<T>(Future<T> Function() get, void Function(T) keep) async {
+      try {
+        final v = await get();
+        if (read != _extrasRead || _disposed) return;
+        keep(v);
+        _changed();
+      } catch (_) {}
+    }
+
+    await Future.wait([
+      one(repo.quickComputers, (List<Computer> v) => _quick = v),
+      one(repo.newPcs, (List<NewPc> v) => _newPcs = v),
+    ]);
+  }
 
   ComputerFilters? _filters;
   final _seenTags = <String>{};
@@ -208,6 +232,7 @@ class DashboardController extends ChangeNotifier {
       _error = null;
       _retry?.cancel();
       _retry = null;
+      unawaited(loadExtras());
     } on PortalUnreachable catch (e) {
       if (gen != _generation || _disposed) return;
       await _showOffline(e, gen);
@@ -293,6 +318,7 @@ class DashboardController extends ChangeNotifier {
       _next = cursor;
       _pages = read;
       _error = null;
+      unawaited(loadExtras());
     } on PortalUnreachable catch (e) {
       if (gen != _generation || _disposed) return;
       await _showOffline(e, gen);
@@ -365,6 +391,7 @@ class DashboardController extends ChangeNotifier {
       }
       _counts = ComputerCounts(_counts.matching, _counts.online, _counts.favorite + (saved == pc.favorite ? 0 : (saved ? 1 : -1)));
       _changed();
+      unawaited(loadExtras());
       return true;
     } catch (e) {
       _replace(pc.id, (c) => c.copyWith(favorite: pc.favorite));
@@ -376,19 +403,6 @@ class DashboardController extends ChangeNotifier {
 
   void _replace(String id, Computer Function(Computer) f) {
     _items = [for (final c in _items) c.id == id ? f(c) : c];
-    _changed();
-  }
-
-  /// The recent strip from the app's own history, joined with the shown PCs (online or cached).
-  Future<void> loadRecent() async {
-    final a = actions;
-    if (a == null) return;
-    final known = <Computer>[..._items];
-    if (_offline || _items.isEmpty) {
-      final snap = await repo.offlineComputers();
-      if (snap != null) known.addAll(snap.items.map((c) => c.toComputer()));
-    }
-    _recent = await a.recent(known);
     _changed();
   }
 
@@ -416,7 +430,9 @@ class DashboardController extends ChangeNotifier {
     _offline = false;
     _lastUpdated = null;
     _error = null;
-    _recent = const [];
+    _extrasRead++;
+    _quick = const [];
+    _newPcs = const [];
     _loading = false;
     _changed();
   }

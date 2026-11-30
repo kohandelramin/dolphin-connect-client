@@ -9,6 +9,7 @@ import '../tech/actions.dart';
 import '../tech/api.dart';
 import '../tech/session_store.dart';
 import '../tech_theme.dart';
+import 'add_pc.dart';
 import 'dashboard.dart';
 import 'format.dart';
 import 'header.dart';
@@ -214,6 +215,34 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
         ),
       );
 
+  Future<void> _showAddPc({OrganizationDetail? organization, String initialId = ''}) => showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: DolphinTechTheme(
+            paint: false,
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: TechAddPcView(
+                organization: organization,
+                initialId: initialId,
+                newPcs: m.dashboard.newPcs,
+                searchOrganizations: (q) async => (await m.services.repo.organizations(q: q)).rows,
+                loadOrganization: m.services.repo.organization,
+                onCancel: () => Navigator.of(ctx).pop(),
+                onAdd: (orgId, id, label, customerId) async {
+                  final problem = await m.addComputer(orgId, id, label, customerId);
+                  if (problem == null && ctx.mounted) Navigator.of(ctx).pop();
+                  return problem;
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
   // -- actions
 
   PcActions _pcActions() => PcActions(
@@ -401,7 +430,7 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
         return TechDashboard(
           dash: m.dashboard,
           actions: _pcActions(),
-          connectId: (id) => m.connectTyped(id),
+          onAddPc: (pc) => _showAddPc(initialId: pc.rustdeskId),
           offlineReason: m.services.connection.value.reason,
           selectedId: m.cardId,
           onRefresh: m.refreshSection,
@@ -440,6 +469,7 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
             m.history.show(org);
           },
           onNew: m.isAdmin ? _showNewOrganization : null,
+          onAddPc: (org) => _showAddPc(organization: org),
         );
       case TechSection.history:
         return TechHistoryView(history: m.history, orgs: m.organizations, now: widget.now);

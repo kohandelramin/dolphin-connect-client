@@ -112,6 +112,10 @@ class Computer {
   final DateTime? lastSeenAt;
   final bool favorite;
   final bool shareStopped;
+
+  /// The PC is on but its Dolphin Connect window is closed, so it refuses connections (sent by portals from 2.6.0, for
+  /// customer apps that report it). `online` is false then.
+  final bool appClosed;
   final String? os;
   final String? dolphinVersion;
   final PcSession? session;
@@ -130,6 +134,7 @@ class Computer {
     this.lastSeenAt,
     this.favorite = false,
     this.shareStopped = false,
+    this.appClosed = false,
     this.os,
     this.dolphinVersion,
     this.session,
@@ -156,6 +161,7 @@ class Computer {
         lastSeenAt: _date(m, 'lastSeenAt'),
         favorite: _bool(m, 'favorite'),
         shareStopped: _bool(m, 'shareStopped', missing: false),
+        appClosed: _bool(m, 'appClosed', missing: false),
         os: _strN(m, 'os'),
         dolphinVersion: _strN(m, 'dolphinVersion'),
         session: m['session'] == null ? null : PcSession.fromJson(_map(m['session'], 'session')),
@@ -172,11 +178,21 @@ class Computer {
         lastSeenAt: lastSeenAt,
         favorite: favorite ?? this.favorite,
         shareStopped: shareStopped,
+        appClosed: appClosed,
         os: os,
         dolphinVersion: dolphinVersion,
         session: session,
         fromCache: fromCache,
       );
+}
+
+/// «تازه باز شده»: a PC that opened Dolphin Connect in the last ten minutes and has no organization.
+class NewPc {
+  final String rustdeskId;
+  final String? hostname;
+  const NewPc(this.rustdeskId, this.hostname);
+
+  factory NewPc.fromJson(Map<String, dynamic> m) => NewPc(_str(m, 'rustdeskId'), _strN(m, 'hostname'));
 }
 
 /// For the filter chips: PCs matching the search/tag/organization, of which online and starred.
@@ -834,6 +850,22 @@ class ApiClient extends ApiTransport {
 
   Future<ComputerPage> computers(ComputerQuery query, {String? cursor}) =>
       _get('/computers', ComputerPage.fromJson, query.toParams(cursor: cursor));
+
+  /// «اخیر و علاقه‌مندی»: this account's stars, then the PCs it called lately (portal 2.6.0).
+  Future<List<Computer>> quickComputers() =>
+      _get('/computers/quick', (m) => _list(m['rows'], 'rows', Computer.fromJson));
+
+  Future<List<NewPc>> newPcs() => _get('/computers/new', (m) => _list(m['rows'], 'rows', NewPc.fromJson));
+
+  /// «افزودن رایانه»: returns the added PC's id. Never opens a call.
+  Future<String> addComputer(String organizationId, String rustdeskId, {String? label, String? customerUserId}) => _post(
+      '/organizations/${_seg(organizationId)}/computers',
+      {
+        'rustdeskId': rustdeskId,
+        if (label != null) 'label': label,
+        if (customerUserId != null) 'customerUserId': customerUserId,
+      },
+      (m) => _str(m, 'id'));
 
   Future<ComputerDetail> computer(String id) => _get('/computers/${_seg(id)}', ComputerDetail.fromJson);
 

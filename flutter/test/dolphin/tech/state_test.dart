@@ -20,8 +20,6 @@ class FakeLauncher implements SessionLauncher {
   Future<void> open(String rustdeskId, {String? password}) async => opened.add(rustdeskId);
   @override
   Future<String> myId() async => '987654321';
-  @override
-  Future<List<String>> recentIds({int limit = 5}) async => ['123456789'];
 }
 
 Map<String, dynamic> detailJson({bool withCall = true, bool favorite = false}) => {
@@ -155,7 +153,7 @@ void main() {
       expect(dash.query.q, 'acc');
       await Future<void>.delayed(const Duration(milliseconds: 60));
       expect(portal.sent('GET /computers'), hasLength(1));
-      expect(portal.requests.single.url.queryParameters['q'], 'acc');
+      expect(portal.sent('GET /computers').single.url.queryParameters['q'], 'acc');
     });
 
     test('filters ask again at once; the same filter twice asks once', () async {
@@ -167,7 +165,7 @@ void main() {
       dash.setSort(PcSort.name, ascending: true);
       await settle();
       await settle();
-      final p = portal.requests.map((r) => r.url.queryParameters).toList();
+      final p = portal.sent('GET /computers').map((r) => r.url.queryParameters).toList();
       expect(p, hasLength(4));
       expect(p.last, {'online': '1', 'tag': 'حسابداری', 'org': 'o1', 'sort': 'name', 'dir': 'asc'});
     });
@@ -206,13 +204,6 @@ void main() {
       expect(await dash.toggleFavorite(dash.items.single), isFalse);
       expect(dash.items.single.favorite, isTrue);
       expect(dash.error, 'رایانه پیدا نشد.');
-    });
-
-    test('recent strip joins the app\'s history with the list', () async {
-      portal.on('GET /computers', (_) => pageJson([pcJson(pcId)]));
-      await dash.load();
-      await dash.loadRecent();
-      expect(dash.recent.single.displayName, 'پذیرش');
     });
 
     test('refresh: the shown pages are read again and swapped in one step, no spinner over the list', () async {

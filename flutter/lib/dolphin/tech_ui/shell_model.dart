@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../brand.dart';
+import '../digits.dart';
 import '../panel_bridge.dart' show panelIdPattern;
 import '../theme_tokens.dart';
 import '../tech/actions.dart';
@@ -76,6 +77,8 @@ abstract class TechPrompts {
   /// RO-8: a session ended on a PC with this technician's open call: the end-of-call step.
   Future<void> endOfCall(PcRef pc, OpenCall call);
 }
+
+const kMsgBadPcId = 'شناسه را همان‌طور که در برنامه‌ی مشتری دیده می‌شود وارد کنید.';
 
 class TechShellModel extends ChangeNotifier {
   final TechServices services;
@@ -185,7 +188,6 @@ class TechShellModel extends ChangeNotifier {
     }));
     await dashboard.load();
     dashboard.startAutoRefresh(every: autoRefreshEvery, alsoEvery: _refreshCard);
-    unawaited(dashboard.loadRecent());
     unawaited(requests.load());
     unawaited(myCalls.load());
   }
@@ -276,6 +278,23 @@ class TechShellModel extends ChangeNotifier {
     final problem = await organizations.create(org);
     if (problem == null) say('سازمان «${org.name.trim()}» ساخته شد.', ok: true);
     return problem;
+  }
+
+  /// «افزودن رایانه». Null when it was added (the list, the strips and the open organization are read again), else the
+  /// Persian reason. It never connects.
+  Future<String?> addComputer(String organizationId, String rawId, String label, String? customerUserId) async {
+    final id = latinDigits(rawId).replaceAll(RegExp(r'\s'), '');
+    if (!panelIdPattern.hasMatch(id)) return kMsgBadPcId;
+    try {
+      await services.connection.track(() =>
+          services.repo.addComputer(organizationId, id, label: label.trim().isEmpty ? null : label.trim(),
+              customerUserId: customerUserId));
+    } catch (e) {
+      return errorText(e);
+    }
+    say('رایانه به سازمان اضافه شد.', ok: true);
+    unawaited(dashboard.refresh().then((_) => dashboard.loadExtras()));
+    return null;
   }
 
   /// A short line under the header (green for done, amber for a problem); gone after a while.

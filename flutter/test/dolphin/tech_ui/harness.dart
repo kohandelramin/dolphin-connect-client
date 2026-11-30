@@ -18,9 +18,8 @@ export '../tech/fake_portal.dart';
 
 class RecLauncher implements SessionLauncher {
   final opened = <(String, String?)>[];
-  List<String> recent;
   bool fail;
-  RecLauncher({this.recent = const [], this.fail = false});
+  RecLauncher({this.fail = false});
   @override
   Future<void> open(String rustdeskId, {String? password}) async {
     if (fail) throw StateError('no window');
@@ -29,8 +28,6 @@ class RecLauncher implements SessionLauncher {
 
   @override
   Future<String> myId() async => '287654321';
-  @override
-  Future<List<String>> recentIds({int limit = 5}) async => recent.take(limit).toList();
 }
 
 class FakePlatform implements TechPlatform {
@@ -299,6 +296,8 @@ FakePortal samplePortal() {
   p.on('POST /logout', (_) => {'ok': true});
   p.on('GET /computers', (_) => computersPage());
   p.on('GET /config', (_) => configJson());
+  p.on('GET /computers/quick', (_) => {'rows': [samplePcs[0], samplePcs[1], samplePcs[3]]});
+  p.on('GET /computers/new', (_) => {'rows': <Object>[]});
   p.on('GET /notifications', (_) => <Object>[]);
   p.on('GET /requests', (req) {
     final scope = req.url.queryParameters['scope'];

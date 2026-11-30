@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../digits.dart';
-import '../tech/actions.dart';
 import '../tech/api.dart';
 import '../tech/state.dart';
+import 'add_pc.dart' show newPcLine;
 import 'format.dart';
 import 'widgets.dart';
 
@@ -93,54 +93,36 @@ class TechOfflineCard extends StatelessWidget {
   }
 }
 
-/// «اخیر و علاقه‌مندی»: the app's last sessions, then the starred PCs, each one click away.
+/// «اخیر و علاقه‌مندی»: this account's stars, then the PCs it called lately, each one click away.
 class TechRecentStrip extends StatelessWidget {
-  final List<RecentPc> recent;
-  final List<Computer> favorites;
+  final List<Computer> pcs;
   final PcActions actions;
-  final void Function(String rustdeskId) connectId;
 
   /// The portal is away: states are unknown and «اتصال» opens without a call (TD-2).
   final bool offline;
-  const TechRecentStrip(
-      {super.key,
-      required this.recent,
-      required this.favorites,
-      required this.actions,
-      required this.connectId,
-      this.offline = false});
+  const TechRecentStrip({super.key, required this.pcs, required this.actions, this.offline = false});
 
   @override
   Widget build(BuildContext context) {
-    final seen = <String>{};
-    final chips = <Widget>[];
-    for (final r in recent) {
-      if (!seen.add(r.rustdeskId)) continue;
-      chips.add(_chip(context, r.computer, r.rustdeskId, r.displayName));
-    }
-    for (final f in favorites) {
-      if (chips.length >= 6) break;
-      if (!seen.add(f.rustdeskId)) continue;
-      chips.add(_chip(context, f, f.rustdeskId, f.displayName));
-    }
-    if (chips.isEmpty) return const SizedBox.shrink();
-    return Row(children: [
+    if (pcs.isEmpty) return const SizedBox.shrink();
+    return Row(key: const ValueKey('recent-strip'), children: [
       const TechHint('اخیر و علاقه‌مندی:'),
       const SizedBox(width: 6),
       Expanded(
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Row(children: [for (final c in chips) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: c)]),
+          child: Row(children: [
+            for (final c in pcs) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: _chip(context, c))
+          ]),
         ),
       ),
     ]);
   }
 
-  Widget _chip(BuildContext context, Computer? pc, String rustdeskId, String name) {
+  Widget _chip(BuildContext context, Computer pc) {
     final t = tokensOf(context);
-    final state = pc == null || offline ? PcState.unknown : pcStateOf(pc);
-    final org = pc?.organization.name ?? '';
-    final off = pc != null && state == PcState.offline;
+    final state = offline ? PcState.unknown : pcStateOf(pc);
+    final org = pc.organization.name;
     return Container(
       padding: const EdgeInsetsDirectional.only(start: 10, end: 4, top: 3, bottom: 3),
       decoration: BoxDecoration(
@@ -148,19 +130,60 @@ class TechRecentStrip extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         TechDot(state, size: 9),
         const SizedBox(width: 6),
+        // The star tells a favourite from a PC that is only recent.
+        if (pc.favorite) ...[Icon(Icons.star, size: 13, color: t.warning), const SizedBox(width: 3)],
         InkWell(
-          onTap: pc == null ? null : () => actions.open(pc),
-          child: Text(org.isEmpty ? name : '$name · $org', style: TextStyle(fontSize: 12.5, color: t.text)),
+          onTap: pc.fromCache ? null : () => actions.open(pc),
+          child: Text(org.isEmpty ? pc.displayName : '${pc.displayName} · $org',
+              style: TextStyle(fontSize: 12.5, color: t.text)),
         ),
         const SizedBox(width: 6),
-        if (off)
+        if (state == PcState.offline)
           TechButton('روشن کن', onPressed: () => actions.wake(pc))
         else
-          TechButton('اتصال',
-              kind: TechButtonKind.primary,
-              onPressed: actions.busy ? null : () => pc == null ? connectId(rustdeskId) : actions.connect(pc)),
+          TechButton('اتصال', kind: TechButtonKind.primary, onPressed: actions.busy ? null : () => actions.connect(pc)),
       ]),
     );
+  }
+}
+
+/// «تازه باز شده», as on the web: PCs with Dolphin Connect open and no organization yet.
+class TechNewPcStrip extends StatelessWidget {
+  final List<NewPc> pcs;
+  final void Function(NewPc pc) onAdd;
+  const TechNewPcStrip({super.key, required this.pcs, required this.onAdd});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = tokensOf(context);
+    return Row(key: const ValueKey('new-pc-strip'), children: [
+      const TechHint('تازه باز شده:'),
+      const SizedBox(width: 6),
+      Expanded(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            for (final p in pcs)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 6),
+                child: Container(
+                  padding: const EdgeInsetsDirectional.only(start: 10, end: 4, top: 3, bottom: 3),
+                  decoration: BoxDecoration(
+                      color: t.accentSoft,
+                      border: Border.all(color: t.line),
+                      borderRadius: BorderRadius.circular(t.radiusSmall)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(newPcLine(p), style: TextStyle(fontSize: 12.5, color: t.text)),
+                    const SizedBox(width: 6),
+                    TechButton('افزودن به سازمان',
+                        key: ValueKey('new-pc-add-${p.rustdeskId}'), onPressed: () => onAdd(p)),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    ]);
   }
 }
 
@@ -376,7 +399,10 @@ class PcTile extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(color: Colors.white, fontSize: 12)),
                       const Spacer(),
-                      Text(pc.organization.name,
+                      Text(
+                          state == PcState.stopped || state == PcState.closed
+                              ? '${pcStateLabel(state)} · ${pc.organization.name}'
+                              : pc.organization.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: Colors.white, fontSize: 11.5)),
@@ -502,7 +528,11 @@ class PcList extends StatelessWidget {
         : session != null
             ? (session.mine ? 'در جلسه با شما' : 'در جلسه با ${session.staffName}')
             : (pc.lastSeenAt == null ? '' : agoFa(pc.lastSeenAt!, now));
-    final sub = [if (host.isNotEmpty && label.isNotEmpty) label, if (pc.shareStopped) 'اشتراک متوقف'].join(' · ');
+    final sub = [
+      if (host.isNotEmpty && label.isNotEmpty) label,
+      if (pc.shareStopped) 'اشتراک متوقف',
+      if (state == PcState.closed) pcStateLabel(state),
+    ].join(' · ');
     return Material(
       color: pc.id == selectedId ? t.surfaceAlt : t.surface,
       child: InkWell(
@@ -572,7 +602,9 @@ class PcList extends StatelessWidget {
 class TechDashboard extends StatefulWidget {
   final DashboardController dash;
   final PcActions actions;
-  final void Function(String rustdeskId) connectId;
+
+  /// «افزودن به سازمان» on «تازه باز شده»; null hides the strip.
+  final void Function(NewPc pc)? onAddPc;
   /// Why the portal is away (null while it answers).
   final OfflineReason? offlineReason;
   final String? selectedId;
@@ -583,7 +615,7 @@ class TechDashboard extends StatefulWidget {
       {super.key,
       required this.dash,
       required this.actions,
-      required this.connectId,
+      this.onAddPc,
       this.offlineReason,
       this.selectedId,
       this.onRefresh});
@@ -615,7 +647,8 @@ class _TechDashboardState extends State<TechDashboard> {
       listenable: widget.dash,
       builder: (context, _) {
         final d = widget.dash;
-        final favorites = d.items.where((c) => c.favorite).toList();
+        // A portal before 2.6.0 (or none at all) has no list for the strip: the shown favourites then.
+        final strip = d.quick.isNotEmpty ? d.quick : d.items.where((c) => c.favorite).take(6).toList();
         return Padding(
           padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -624,13 +657,12 @@ class _TechDashboardState extends State<TechDashboard> {
                   reason: offlineCardText(widget.offlineReason), onRetry: d.load, lastUpdated: d.lastUpdated),
               const SizedBox(height: 10),
             ],
-            TechRecentStrip(
-                recent: d.recent,
-                favorites: favorites,
-                actions: widget.actions,
-                connectId: widget.connectId,
-                offline: d.offline),
-            if (d.recent.isNotEmpty || favorites.isNotEmpty) const SizedBox(height: 10),
+            TechRecentStrip(pcs: strip, actions: widget.actions, offline: d.offline),
+            if (strip.isNotEmpty) const SizedBox(height: 10),
+            if (widget.onAddPc != null && d.newPcs.isNotEmpty) ...[
+              TechNewPcStrip(pcs: d.newPcs, onAdd: widget.onAddPc!),
+              const SizedBox(height: 10),
+            ],
             TechFilterBar(dash: d, onRefresh: widget.onRefresh),
             const SizedBox(height: 10),
             if (d.error != null && d.items.isNotEmpty) ...[

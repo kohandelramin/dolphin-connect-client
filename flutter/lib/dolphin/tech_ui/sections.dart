@@ -18,8 +18,11 @@ class TechOrganizationsView extends StatefulWidget {
 
   /// OR-6 «سازمان تازه»: null hides the button (only an admin may make one; the portal refuses anyone else).
   final VoidCallback? onNew;
+
+  /// «افزودن رایانه» on an organization's panel (any staff member, as on the portal).
+  final void Function(OrganizationDetail org)? onAddPc;
   const TechOrganizationsView(
-      {super.key, required this.orgs, required this.onShowPcs, required this.onHistory, this.onNew});
+      {super.key, required this.orgs, required this.onShowPcs, required this.onHistory, this.onNew, this.onAddPc});
 
   @override
   State<TechOrganizationsView> createState() => _TechOrganizationsViewState();
@@ -146,9 +149,11 @@ class _TechOrganizationsViewState extends State<TechOrganizationsView> {
         if (d.contactName != null) TechHint('رابط: ${d.contactName}'),
         if (d.contractNote != null) ...[const SizedBox(height: 6), TechHint(d.contractNote!)],
         const SizedBox(height: 10),
-        Row(children: [
+        Wrap(spacing: 6, runSpacing: 6, children: [
           TechButton('رایانه‌های این سازمان', kind: TechButtonKind.primary, onPressed: () => widget.onShowPcs(org)),
-          const SizedBox(width: 6),
+          if (widget.onAddPc != null)
+            TechButton('افزودن رایانه',
+                key: const ValueKey('org-add-pc'), icon: Icons.add, onPressed: () => widget.onAddPc!(d)),
           TechButton('تاریخچه', onPressed: () => widget.onHistory(org)),
         ]),
         const SizedBox(height: 12),

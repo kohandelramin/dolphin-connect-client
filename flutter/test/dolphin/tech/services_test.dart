@@ -13,8 +13,6 @@ class FakeLauncher implements SessionLauncher {
   Future<void> open(String rustdeskId, {String? password}) async {}
   @override
   Future<String> myId() async => '111222333';
-  @override
-  Future<List<String>> recentIds({int limit = 5}) async => const [];
 }
 
 void main() {
