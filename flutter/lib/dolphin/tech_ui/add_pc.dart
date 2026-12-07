@@ -181,7 +181,7 @@ class _TechAddPcViewState extends State<TechAddPcView> {
                           onTap: () => _choose(r.id),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-                            child: Text([r.name, if (r.city != null) r.city!].join(' · '), style: style),
+                            child: Text([r.name, if (r.city != null) r.city!].join('، '), style: style),
                           ),
                         ),
                     ]),
@@ -231,10 +231,10 @@ class _TechAddPcViewState extends State<TechAddPcView> {
   }
 }
 
-/// «LAPTOP-NEW · آخر شناسه ۲۱۰»: the customer is asked only for the last digits.
+/// «LAPTOP-NEW، آخر شناسه ۲۱۰»: the customer is asked only for the last digits.
 String newPcLine(NewPc p) {
   final host = (p.hostname ?? '').trim();
   final id = p.rustdeskId;
   final tail = id.length <= 3 ? id : id.substring(id.length - 3);
-  return '${host.isEmpty ? 'بدون نام' : host} · آخر شناسه ${faDigits(tail)}';
+  return '${host.isEmpty ? 'بدون نام' : host}، آخر شناسه ${faDigits(tail)}';
 }

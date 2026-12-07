@@ -117,7 +117,7 @@ String demoElapsed(Duration d) {
 /// The red bar's line (D1). The PC's name is isolated (FSI … PDI), so a Latin name does not pull the time into its
 /// own left-to-right run.
 String demoBarText(String peer, Duration elapsed) =>
-    'در حال نمایش صفحه‌ی شما به \u2068$peer\u2069 · ${demoElapsed(elapsed)}';
+    'در حال نمایش صفحه‌ی شما به \u2068$peer\u2069، ${demoElapsed(elapsed)}';
 
 /// The technician's confirmation before the demo (D1): which PC, that the customer only watches, his screens.
 class DolphinDemoConfirmView extends StatelessWidget {

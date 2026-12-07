@@ -38,13 +38,13 @@ class DolphinAbout extends StatelessWidget {
             // DD-41: the customer's virtual printer; nothing while the portal's `remote-printer` switch is hidden.
             if (bind.isIncomingOnly()) ...[const SizedBox(height: 10), const DolphinPrinterSection()],
             const SizedBox(height: 12),
-            const Text('© ۱۴۰۵ دلفین · بخش‌هایی © Purslane Tech Pte. Ltd.'),
+            const Text('© ۱۴۰۵ دلفین، بخش‌هایی © Purslane Tech Pte. Ltd.'),
             Wrap(children: [
-              const Text('مجوز AGPL-3.0 · '),
+              const Text('مجوز AGPL-3.0، '),
               InkWell(
                   onTap: () => launchUrl(Uri.parse(DolphinBrand.sourceUrl)),
                   child: Text('کد منبع', style: link)),
-              const Text(' · '),
+              const Text('، '),
               InkWell(
                   onTap: () => launchUrl(Uri.parse(DolphinBrand.site)),
                   child: Text('حریم خصوصی', style: link)),

@@ -375,7 +375,7 @@ class CustomerListView extends StatelessWidget {
   }
 }
 
-/// C4.2's footer: «username · organization» and «حساب ▾», which opens its two choices right above it, inside the window
+/// C4.2's footer: «username، organization» and «حساب ▾», which opens its two choices right above it, inside the window
 /// (a popup menu would be placed by the app's own text direction, not ours).
 class _AccountFooter extends StatefulWidget {
   final CustomerInfo customer;
@@ -426,7 +426,7 @@ class _AccountFooterState extends State<_AccountFooter> {
             constraints: const BoxConstraints(minHeight: 44),
             child: Row(children: [
               Expanded(
-                child: Text('${c.username} · ${c.organizationName}',
+                child: Text('${c.username}، ${c.organizationName}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: DolphinColors.muted, fontSize: 12.5)),
               ),
               Semantics(
@@ -751,7 +751,7 @@ class CustomerRequestView extends StatelessWidget {
               border: Border.all(color: DolphinColors.line),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('$who · ${shortTimeFa(m.at, now)}', style: TextStyle(color: DolphinColors.muted, fontSize: 11.5)),
+              Text('$who، ${shortTimeFa(m.at, now)}', style: TextStyle(color: DolphinColors.muted, fontSize: 11.5)),
               const SizedBox(height: 2),
               SelectableText(m.body, style: TextStyle(color: DolphinColors.ink, fontSize: 13.5, height: 1.6)),
             ]),
@@ -786,7 +786,7 @@ class CustomerRequestView extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: DolphinColors.ink, fontSize: 13, fontWeight: FontWeight.w600)),
-                Text('${sizeFa(f.size)} · ${f.mine ? 'شما' : 'دلفین'}',
+                Text('${sizeFa(f.size)}، ${f.mine ? 'شما' : 'دلفین'}',
                     style: TextStyle(color: DolphinColors.muted, fontSize: 11.5)),
               ]),
             ),
@@ -982,7 +982,7 @@ class CustomerAccountView extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: DolphinColors.ink)),
-                  Text('${customer.organizationName} · $kCustomerRole',
+                  Text('${customer.organizationName}، $kCustomerRole',
                       overflow: TextOverflow.ellipsis, style: TextStyle(color: DolphinColors.muted, fontSize: 12.5)),
                 ]),
               ),

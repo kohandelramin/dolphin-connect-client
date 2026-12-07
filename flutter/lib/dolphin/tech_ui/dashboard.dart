@@ -134,14 +134,14 @@ class TechRecentStrip extends StatelessWidget {
         if (pc.favorite) ...[Icon(Icons.star, size: 13, color: t.warning), const SizedBox(width: 3)],
         InkWell(
           onTap: pc.fromCache ? null : () => actions.open(pc),
-          child: Text(org.isEmpty ? pc.displayName : '${pc.displayName} · $org',
+          child: Text(org.isEmpty ? pc.displayName : '${pc.displayName}، $org',
               style: TextStyle(fontSize: 12.5, color: t.text)),
         ),
         const SizedBox(width: 6),
         if (state == PcState.offline)
           TechButton('روشن کن', onPressed: () => actions.wake(pc))
         else
-          TechButton('اتصال', kind: TechButtonKind.primary, onPressed: actions.busy ? null : () => actions.connect(pc)),
+          TechButton('اتصال', onPressed: actions.busy ? null : () => actions.connect(pc)),
       ]),
     );
   }
@@ -204,7 +204,7 @@ class TechFilterBar extends StatelessWidget {
     final t = tokensOf(context);
     final orgs = dash.organizationChoices;
     final tags = dash.tags;
-    return Row(children: [
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: Wrap(spacing: 6, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
           TechChip('همه', key: const ValueKey('filter-all'), selected: q.view == PcView.all, onTap: () => dash.setView(PcView.all)),
@@ -355,10 +355,11 @@ class PcMenu extends StatelessWidget {
 class PcTile extends StatelessWidget {
   final Computer pc;
   final PcActions actions;
-  const PcTile({super.key, required this.pc, required this.actions});
+  final double width;
+  const PcTile({super.key, required this.pc, required this.actions, this.width = minWidth});
 
-  static const width = 214.0;
-  static const height = 128.0;
+  static const minWidth = 200.0;
+  static const height = 112.0;
 
   @override
   Widget build(BuildContext context) {
@@ -401,7 +402,7 @@ class PcTile extends StatelessWidget {
                       const Spacer(),
                       Text(
                           state == PcState.stopped || state == PcState.closed
-                              ? '${pcStateLabel(state)} · ${pc.organization.name}'
+                              ? '${pcStateLabel(state)}، ${pc.organization.name}'
                               : pc.organization.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -409,7 +410,7 @@ class PcTile extends StatelessWidget {
                     ]),
                   ),
                   const SizedBox(width: 6),
-                  WindowsMark(size: 22, color: Colors.white.withOpacity(0.92)),
+                  WindowsMark(size: 14, color: Colors.white.withOpacity(0.7)),
                 ]),
               ),
             ),
@@ -466,12 +467,23 @@ class PcTiles extends StatelessWidget {
   const PcTiles({super.key, required this.items, required this.actions, this.scroll});
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        key: const ValueKey('pc-tiles'),
-        controller: scroll,
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Wrap(spacing: 10, runSpacing: 10, children: [for (final c in items) PcTile(pc: c, actions: actions)]),
-      );
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        const gap = 12.0;
+        final columns = ((box.maxWidth + gap) / (PcTile.minWidth + gap)).floor().clamp(1, 12);
+        final width = ((box.maxWidth - gap * (columns - 1)) / columns).floorToDouble();
+        return SingleChildScrollView(
+          key: const ValueKey('pc-tiles'),
+          controller: scroll,
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SizedBox(
+            width: box.maxWidth,
+            child: Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [for (final c in items) PcTile(pc: c, actions: actions, width: width)]),
+          ),
+        );
+      });
 }
 
 /// The PCs as a list (the design's table): dot, name, organization, tags, last contact, ★, actions.
@@ -486,10 +498,13 @@ class PcList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = tokensOf(context);
     final head = TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: t.textMuted);
-    return DecoratedBox(
+    return Container(
       key: const ValueKey('pc-list'),
-      decoration: BoxDecoration(
-          color: t.surface, border: Border.all(color: t.line), borderRadius: BorderRadius.circular(t.radius)),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(t.radius)),
+      // The border is drawn over the rows, so a row's own background never covers it.
+      foregroundDecoration:
+          BoxDecoration(border: Border.all(color: t.line), borderRadius: BorderRadius.circular(t.radius)),
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -533,7 +548,7 @@ class PcList extends StatelessWidget {
       if (pc.shareStopped) 'اشتراک متوقف',
       if (state == PcState.closed) pcStateLabel(state),
       if (host.isNotEmpty && label.isNotEmpty) label,
-    ].join(' · ');
+    ].join('، ');
     return Material(
       color: pc.id == selectedId ? t.surfaceAlt : t.surface,
       child: InkWell(
@@ -553,8 +568,8 @@ class PcList extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: t.text)),
                 ),
                 if (sub.isNotEmpty) ...[
-                  const SizedBox(width: 4),
-                  Flexible(child: TechHint('· $sub', maxLines: 1)),
+                  const SizedBox(width: 8),
+                  Flexible(child: TechHint(sub, maxLines: 1)),
                 ],
               ]),
             ),
@@ -589,7 +604,6 @@ class PcList extends StatelessWidget {
     return [
       TechButton('اتصال',
           key: ValueKey('connect-${pc.id}'),
-          kind: TechButtonKind.primary,
           onPressed: actions.busy ? null : () => actions.connect(pc)),
       if (!pc.fromCache) ...[
         const SizedBox(width: 4),

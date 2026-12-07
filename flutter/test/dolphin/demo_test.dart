@@ -50,7 +50,7 @@ void main() {
     expect(demoElapsed(const Duration(hours: 1, minutes: 2, seconds: 3)), '۱:۰۲:۰۳');
     expect(demoElapsed(const Duration(seconds: -5)), '۰۰:۰۰');
     expect(demoBarText('PC-RECEPTION', const Duration(seconds: 134)),
-        'در حال نمایش صفحه‌ی شما به \u2068PC-RECEPTION\u2069 · ۰۲:۱۴');
+        'در حال نمایش صفحه‌ی شما به \u2068PC-RECEPTION\u2069، ۰۲:۱۴');
     expect(demoWindowTitle('علی رضایی'), 'دمو از دلفین — علی رضایی');
   });
 

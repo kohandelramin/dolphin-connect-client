@@ -295,7 +295,7 @@ void main() {
       await _shot(tester, '28-tech-header-$tag', const Size(1120, 56), TechHeader(
           myId: '287654321', staffName: 'علی رضایی', search: search, searchFocus: focus, onSearch: (_) {}, idField: idField,
           onConnect: noop, onDemo: noop, unread: 2, onBell: noop, themeMode: ThemeMode.system, onThemeMode: (_) {},
-          onSettings: noop, onCopyId: noop, onSignOut: noop),
+ onCopyId: noop, onSignOut: noop),
           theme: theme);
       await tester.pumpWidget(const SizedBox());
       search.dispose();
@@ -608,11 +608,11 @@ void main() {
     final notePortal = h.samplePortal();
     notePortal.onSeq('GET /notifications', [
       (_) => [
-            h.note('n0', 'request', 'درخواست تازه در صف', 'نصب نسخه‌ی تازه · نیک‌خودرو', ago: const Duration(hours: 1)),
+            h.note('n0', 'request', 'درخواست تازه در صف', 'نصب نسخه‌ی تازه، نیک‌خودرو', ago: const Duration(hours: 1)),
             h.note('n1', 'request', 'درخواست فوری در صف', 'پارس‌کار: چاپگر حسابداری کار نمی‌کند',
                 ago: const Duration(minutes: 3)),
           ],
-      (_) => [h.note('n2', 'callback', '«با من تماس بگیرید»', 'ACC-02 · پارس‌کار — «برنامه باز نمی‌شود»', deviceId: 'pc-2')],
+      (_) => [h.note('n2', 'callback', '«با من تماس بگیرید»', 'ACC-02، پارس‌کار — «برنامه باز نمی‌شود»', deviceId: 'pc-2')],
     ]);
     m = await model(portal: notePortal);
     await tester.runAsync(() async {

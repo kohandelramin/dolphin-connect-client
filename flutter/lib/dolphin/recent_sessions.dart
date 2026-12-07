@@ -35,7 +35,7 @@ List<RecentSession> parseRecentSessions(String raw) {
 
 String _two(int n) => n.toString().padLeft(2, '0');
 
-/// «علی · امروز ۱۱:۳۰ · ۱۲ دقیقه». Days relative to `now`, in this PC's own clock.
+/// «علی، امروز ۱۱:۳۰، ۱۲ دقیقه». Days relative to `now`, in this PC's own clock.
 String recentLine(RecentSession s, DateTime now) {
   final local = s.start.toLocal();
   final today = DateTime(now.year, now.month, now.day);
@@ -50,5 +50,5 @@ String recentLine(RecentSession s, DateTime now) {
   final length = s.minutes < 60
       ? '${faDigits('${s.minutes}')} دقیقه'
       : '${faDigits('${s.minutes ~/ 60}')} ساعت و ${faDigits('${s.minutes % 60}')} دقیقه';
-  return '$who · $when ${faDigits('${_two(local.hour)}:${_two(local.minute)}')} · $length';
+  return '$who، $when ${faDigits('${_two(local.hour)}:${_two(local.minute)}')}، $length';
 }

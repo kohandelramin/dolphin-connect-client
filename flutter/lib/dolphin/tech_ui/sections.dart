@@ -120,7 +120,7 @@ class _TechOrganizationsViewState extends State<TechOrganizationsView> {
                       consentLabel(r.consentMode),
                       if (!r.active) 'غیرفعال',
                       if (r.training) 'آموزشی',
-                    ].join(' · ')),
+                    ].join('، ')),
                   ]),
                 ),
               ]),
@@ -161,7 +161,7 @@ class _TechOrganizationsViewState extends State<TechOrganizationsView> {
         const SizedBox(height: 4),
         if (d.customers.isEmpty) const TechHint('حسابی ندارد.'),
         for (final c in d.customers)
-          TechHint([c.name, if (c.phone != null) faDigits(c.phone!), if (!c.active) 'غیرفعال'].join(' · ')),
+          TechHint([c.name, if (c.phone != null) faDigits(c.phone!), if (!c.active) 'غیرفعال'].join('، ')),
       ]),
     );
   }

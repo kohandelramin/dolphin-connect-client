@@ -181,8 +181,8 @@ void main() {
 
   test('notifications: the first answer is listed, never a toast; later ones toast when the app is not in front', () async {
     portal.onSeq('GET /notifications', [
-      (_) => [note('n1', 'request', 'درخواست تازه در صف', 'چاپگر فاکتور · گردش‌کار')],
-      (_) => [note('n2', 'callback', '«با من تماس بگیرید»', 'ACC-02 · پارس‌کار', deviceId: 'pc-2')],
+      (_) => [note('n1', 'request', 'درخواست تازه در صف', 'چاپگر فاکتور، گردش‌کار')],
+      (_) => [note('n2', 'callback', '«با من تماس بگیرید»', 'ACC-02، پارس‌کار', deviceId: 'pc-2')],
       (_) => [note('n3', 'request', 'درخواست تازه', 'نیک‌خودرو')],
     ]);
     await m.start();
@@ -195,7 +195,7 @@ void main() {
     await m.services.poller.poll();
     await drain();
     expect(m.notifications.unread, 2);
-    expect(platform.toasts.single, '«با من تماس بگیرید» — ACC-02 · پارس‌کار');
+    expect(platform.toasts.single, '«با من تماس بگیرید» — ACC-02، پارس‌کار');
     expect(m.toast!.id, 'n2');
     m.openNotification(m.toast!);
     expect(m.cardId, 'pc-2');

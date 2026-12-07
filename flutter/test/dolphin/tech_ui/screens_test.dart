@@ -319,7 +319,7 @@ void main() {
         big(tester);
         final items = [
           AppNotification(
-              id: 'a', kind: NotificationKind.callback, title: '«با من تماس بگیرید»', body: 'ACC-02 · پارس‌کار', deviceId: 'pc-2', at: DateTime.now()),
+              id: 'a', kind: NotificationKind.callback, title: '«با من تماس بگیرید»', body: 'ACC-02، پارس‌کار', deviceId: 'pc-2', at: DateTime.now()),
           AppNotification(id: 'b', kind: NotificationKind.request, title: 'درخواست تازه در صف', body: 'نیک‌خودرو', at: DateTime.now()),
         ];
         AppNotification? opened;

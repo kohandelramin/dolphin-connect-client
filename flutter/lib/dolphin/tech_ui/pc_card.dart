@@ -163,12 +163,12 @@ class _TechPcCardState extends State<TechPcCard> {
     final busy = widget.busy || c.busy;
     return [
       Row(children: [
-        Flexible(child: TechHint([pc.organization.name, if (label.isNotEmpty) label].join(' · '))),
-        const TechHint(' · '),
+        Flexible(child: TechHint([pc.organization.name, if (label.isNotEmpty) label].join('، '))),
+        const TechHint('، '),
         Text(idFa(pc.rustdeskId), textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, color: t.textMuted)),
       ]),
       if (d.customerName != null || d.ownerName != null)
-        TechHint([if (d.customerName != null) d.customerName!, if (d.ownerName != null) 'کاربر: ${d.ownerName}'].join(' · ')),
+        TechHint([if (d.customerName != null) d.customerName!, if (d.ownerName != null) 'کاربر: ${d.ownerName}'].join('، ')),
       if (pc.session != null)
         TechHint(pc.session!.mine ? 'در جلسه با شما' : 'در جلسه با ${pc.session!.staffName}', color: t.warning),
       const SizedBox(height: 6),
@@ -274,14 +274,14 @@ class _TechPcCardState extends State<TechPcCard> {
         const TechHeading('تماس باز'),
         const Spacer(),
         if (call.sessionLive)
-          TechHint(call.connectedSince == null ? 'جلسه وصل است' : 'وصل از ${clockFa(call.connectedSince!)} · ${elapsedFa(now.difference(call.connectedSince!))}',
+          TechHint(call.connectedSince == null ? 'جلسه وصل است' : 'وصل از ${clockFa(call.connectedSince!)}، ${elapsedFa(now.difference(call.connectedSince!))}',
               color: t.success),
       ]),
       if (call.contactName != null || call.contactPhone != null)
         Row(children: [
-          Flexible(child: TechHint([if (call.contactName != null) call.contactName!].join(' · '))),
+          Flexible(child: TechHint([if (call.contactName != null) call.contactName!].join('، '))),
           if (call.contactPhone != null) ...[
-            const TechHint(' · '),
+            const TechHint('، '),
             Text(faDigits(call.contactPhone!), textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, color: t.textMuted)),
           ],
         ]),
@@ -334,7 +334,7 @@ class _TechPcCardState extends State<TechPcCard> {
         const SizedBox(width: 6),
         Expanded(
           child: TechHint(
-              '$kind · ${dayTimeFa(s.createdAt, now)} · ${sizeFa(s.size)}${s.note == null || s.note!.trim().isEmpty ? '' : ' — «${s.note!.trim()}»'}',
+              '$kind، ${dayTimeFa(s.createdAt, now)}، ${sizeFa(s.size)}${s.note == null || s.note!.trim().isEmpty ? '' : ' — «${s.note!.trim()}»'}',
               maxLines: 2),
         ),
         TechButton('دریافت', kind: TechButtonKind.quiet, onPressed: () => widget.onDownload(s)),
@@ -343,7 +343,7 @@ class _TechPcCardState extends State<TechPcCard> {
   }
 }
 
-/// One line of «آخرین تماس‌ها»: «خطای چاپ فاکتور · ۶ آبان · علی · حل‌شده», «اتصال · دیروز · علی · ۱۲ دقیقه».
+/// One line of «آخرین تماس‌ها»: «خطای چاپ فاکتور، ۶ آبان، علی، حل‌شده», «اتصال، دیروز، علی، ۱۲ دقیقه».
 String historyLine(HistoryEntry h, DateTime now) {
   switch (h) {
     case HistoryRequest():
@@ -353,7 +353,7 @@ String historyLine(HistoryEntry h, DateTime now) {
         'in_progress' || 'assigned' => 'در دست کار',
         _ => h.status,
       };
-      return [h.subject, jalaliFa(h.at, now), if (h.assigneeName != null) h.assigneeName!, status].join(' · ');
+      return [h.subject, jalaliFa(h.at, now), if (h.assigneeName != null) h.assigneeName!, status].join('، ');
     case HistoryConnection():
       final minutes = h.closedAt?.difference(h.at).inMinutes;
       return [
@@ -362,7 +362,7 @@ String historyLine(HistoryEntry h, DateTime now) {
         if (h.technician != null) h.technician!,
         if (minutes != null) (minutes < 1 ? 'کمتر از یک دقیقه' : '${idFaNum(minutes)} دقیقه'),
         if (h.files > 0) '${idFaNum(h.files)} فایل',
-      ].join(' · ');
+      ].join('، ');
   }
 }
 

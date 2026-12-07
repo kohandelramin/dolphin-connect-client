@@ -352,6 +352,8 @@ InputDecoration techField(BuildContext context, {String? hint, Widget? suffix, W
     focusedBorder: border.copyWith(borderSide: BorderSide(color: t.primary, width: 1.5)),
     suffixIcon: suffix,
     prefixIcon: prefix,
+    prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 32),
+    suffixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 32),
   );
 }
 

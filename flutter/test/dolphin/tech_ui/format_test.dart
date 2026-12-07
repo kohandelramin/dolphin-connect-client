@@ -94,13 +94,13 @@ void main() {
             HistoryRequest(DateTime(2026, 10, 28, 9), 'PC-1',
                 id: 'h', number: 1, subject: 'تماس تلفنی', openedBy: 'staff', status: 'resolved', assigneeName: 'مدیر'),
             now),
-        'تماس تلفنی · ۶ آبان · مدیر · حل‌شده');
+        'تماس تلفنی، ۶ آبان، مدیر، حل‌شده');
     expect(
         historyLine(
             HistoryConnection(DateTime(2026, 11, 13, 9, 0), 'PC-1',
                 id: 1, technician: 'علی', verified: true, closedAt: DateTime(2026, 11, 13, 9, 12), files: 2),
             now),
-        'اتصال · دیروز ۰۹:۰۰ · علی · ۱۲ دقیقه · ۲ فایل');
+        'اتصال، دیروز ۰۹:۰۰، علی، ۱۲ دقیقه، ۲ فایل');
     RequestRow row(String by) => RequestRow(
         id: 'r',
         number: 1,

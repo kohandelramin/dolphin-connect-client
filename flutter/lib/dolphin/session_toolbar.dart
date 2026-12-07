@@ -160,7 +160,7 @@ class DolphinBarButton extends StatelessWidget {
   }
 }
 
-/// «۴۵ میلی‌ثانیه · مستقیم» with a coloured dot; display only.
+/// «۴۵ میلی‌ثانیه، مستقیم» with a coloured dot; display only.
 class DolphinLatencyChip extends StatelessWidget {
   final int? ms;
   final bool? direct;
@@ -190,7 +190,7 @@ class DolphinLatencyChip extends StatelessWidget {
           const SizedBox(width: 6),
           Text(latencyLabel(ms), style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
           if (route != null) ...[
-            Text(' · ', style: TextStyle(color: p.muted, fontSize: 12)),
+            Text('، ', style: TextStyle(color: p.muted, fontSize: 12)),
             Text(route, style: TextStyle(color: p.ink, fontSize: 12)),
           ],
         ]),

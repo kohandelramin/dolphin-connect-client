@@ -341,7 +341,6 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
         onBell: m.toggleBell,
         themeMode: m.platform.themeMode,
         onThemeMode: _setTheme,
-        onSettings: () => m.go(TechSection.settings),
         onCopyId: () => m.copyId(m.myId),
         onSignOut: m.signOut,
       ),
@@ -584,7 +583,7 @@ class _TechShellState extends State<TechShell> implements TechPrompts {
       );
 }
 
-/// The bottom bar: open sessions (name · time · state; a click brings that window up, TD-9) and the server's state.
+/// The bottom bar: open sessions (name، time، state; a click brings that window up, TD-9) and the server's state.
 class TechBottomBar extends StatefulWidget {
   final List<(String, String, DateTime)> sessions;
   final bool? serverOnline;
@@ -657,7 +656,7 @@ class _TechBottomBarState extends State<TechBottomBar> {
                     for (final (id, name, since) in widget.sessions)
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 6),
-                        child: TechChip('$name · ${elapsedFa(now.difference(since))} · وصل',
+                        child: TechChip('$name، ${elapsedFa(now.difference(since))}، وصل',
                             key: ValueKey('session-$id'), selected: false, onTap: () => widget.onFocus(id)),
                       ),
                   ]),

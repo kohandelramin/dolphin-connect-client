@@ -144,10 +144,10 @@ void main() {
 
     test('a row\'s lines: number and product, then the last message or «ثبت شد»', () {
       final r = CustomerRequestRow.fromJson(rowJson());
-      expect(metaLine(r), '#۱۲۴ · حسابداری');
-      expect(lastLine(r, DateTime.utc(2026, 11, 14, 9)), startsWith('علی رضایی: «ساعت ۱۱ وصل می‌شوم…» · '));
+      expect(metaLine(r), '#۱۲۴، حسابداری');
+      expect(lastLine(r, DateTime.utc(2026, 11, 14, 9)), startsWith('علی رضایی: «ساعت ۱۱ وصل می‌شوم…»، '));
       final quiet = CustomerRequestRow(id: 'x', number: 7, subject: 's', status: 'submitted', updatedAt: now);
-      expect(lastLine(quiet, now), 'ثبت شد · ${clockFa(now)}');
+      expect(lastLine(quiet, now), 'ثبت شد، ${clockFa(now)}');
       expect(shortTimeFa(now.subtract(const Duration(days: 1)), now), 'دیروز');
     });
 

@@ -39,7 +39,6 @@ void main() {
         onBell: () {},
         themeMode: ThemeMode.light,
         onThemeMode: (_) {},
-        onSettings: () {},
         onCopyId: () {},
         onSignOut: () {})));
     expect(find.text('دلفین کانکت کارشناس'), findsOneWidget);

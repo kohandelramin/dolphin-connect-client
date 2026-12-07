@@ -99,6 +99,12 @@ class _TechSettingsViewState extends State<TechSettingsView> {
           builder: (context, _) => ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              // One start edge and one measure: a switch is never a window's width away from its label.
+              Align(
+                alignment: AlignmentDirectional.topStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(sectionTitle(_section), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.text)),
               const SizedBox(height: 2),
               TechHint(sectionSubtitle(_section)),
@@ -109,6 +115,9 @@ class _TechSettingsViewState extends State<TechSettingsView> {
                 alignment: AlignmentDirectional.centerStart,
                 child: TechButton(kResetSection,
                     key: const ValueKey('settings-reset'), icon: Icons.restart_alt, onPressed: _reset),
+              ),
+                  ]),
+                ),
               ),
             ],
           ),
@@ -157,8 +166,10 @@ class _TechSettingsViewState extends State<TechSettingsView> {
                 TechChip(l, key: ValueKey('scroll-style-$v'), selected: m.scrollStyle == v, onTap: () => m.setScrollStyle(v)),
             ]),
           ]),
-          const SizedBox(height: 6),
-          for (final s in kDisplaySwitches) _switch(context, s.label, m.isOn(s), (v) => m.setSwitch(s, v), s.key),
+          const SizedBox(height: 10),
+          _switches(context, [
+            for (final s in kDisplaySwitches) _switch(context, s.label, m.isOn(s), (v) => m.setSwitch(s, v), s.key),
+          ]),
         ];
       case TechSettingsSection.look:
         return [
@@ -180,7 +191,11 @@ class _TechSettingsViewState extends State<TechSettingsView> {
           ]),
         ];
       case TechSettingsSection.input:
-        return [for (final s in kInputSwitches) _switch(context, s.label, m.isOn(s), (v) => m.setSwitch(s, v), s.key)];
+        return [
+          _switches(context, [
+            for (final s in kInputSwitches) _switch(context, s.label, m.isOn(s), (v) => m.setSwitch(s, v), s.key),
+          ]),
+        ];
       case TechSettingsSection.files:
         return [
           _box(context, 'فایل‌های «فرستاده‌ی مشتری»', [
@@ -194,8 +209,10 @@ class _TechSettingsViewState extends State<TechSettingsView> {
         ];
       case TechSettingsSection.sound:
         return [
-          _switch(context, 'اعلان ویندوز (با صدا) برای درخواست و تماس تازه، وقتی برنامه جلوی چشم نیست', widget.toasts,
-              widget.onToasts, 'toasts'),
+          _switches(context, [
+            _switch(context, 'اعلان ویندوز (با صدا) برای درخواست و تماس تازه، وقتی برنامه جلوی چشم نیست', widget.toasts,
+                widget.onToasts, 'toasts'),
+          ]),
         ];
       case TechSettingsSection.network:
         final t = tokensOf(context);
@@ -235,6 +252,16 @@ class _TechSettingsViewState extends State<TechSettingsView> {
           Text(title, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: tokensOf(context).text)),
           const SizedBox(height: 6),
           ...children,
+        ]),
+      );
+
+  Widget _switches(BuildContext context, List<Widget> rows) => TechPanel(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+        child: Column(children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: tokensOf(context).line),
+            rows[i],
+          ],
         ]),
       );
 

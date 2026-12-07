@@ -162,7 +162,7 @@ void main() {
     final m = await pumpShell(tester, portal);
     await tester.runAsync(() => m.dashboard.setViewMode(PcViewMode.list));
     await tester.pumpAndSettle();
-    expect(find.textContaining('· برنامه بسته است · '), findsOneWidget);
+    expect(find.textContaining('برنامه بسته است، '), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('new-pc-add-876543210')));
     await settle(tester);
     final id = tester.widget<TextField>(find.byKey(const ValueKey('addpc-id')));

@@ -6,7 +6,7 @@ import 'format.dart';
 import 'widgets.dart';
 
 /// Plan 19 (T1): the native window's top row: brand, own ID, search (Ctrl+K), the ID field with «اتصال» and
-/// «ارائه دمو», the bell, «ظاهر» (DD-53), settings and the technician's name with «خروج».
+/// «ارائه دمو», the bell, «ظاهر» (DD-53), the technician's name with «خروج».
 const kSearchHint = 'جستجوی رایانه، سازمان، برچسب…';
 const kIdFieldHint = 'شناسه‌ی رایانه';
 const kConnectLabel = 'اتصال';
@@ -27,7 +27,6 @@ class TechHeader extends StatelessWidget {
   final VoidCallback onBell;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeMode;
-  final VoidCallback onSettings;
   final VoidCallback onCopyId;
   final VoidCallback onSignOut;
   final GlobalKey? bellKey;
@@ -47,7 +46,6 @@ class TechHeader extends StatelessWidget {
     required this.onBell,
     required this.themeMode,
     required this.onThemeMode,
-    required this.onSettings,
     required this.onCopyId,
     required this.onSignOut,
     this.bellKey,
@@ -90,11 +88,12 @@ class TechHeader extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: TextField(
+          child: SizedBox(height: 36, child: TextField(
             key: const ValueKey('tech-search'),
             controller: search,
             focusNode: searchFocus,
             onChanged: onSearch,
+            textAlignVertical: TextAlignVertical.center,
             style: TextStyle(fontSize: 13, color: t.text),
             decoration: techField(context,
                 hint: kSearchHint,
@@ -110,11 +109,14 @@ class TechHeader extends StatelessWidget {
                         textDirection: TextDirection.ltr, style: TextStyle(fontSize: 10, color: t.textMuted)),
                   ),
                 )),
-          ),
+          )),
         ),
         const SizedBox(width: 8),
+        Container(width: 1, height: 24, color: t.line),
+        const SizedBox(width: 8),
         SizedBox(
-          width: 124,
+          width: 140,
+          height: 36,
           child: TextField(
             key: const ValueKey('tech-id-field'),
             controller: idField,
@@ -122,6 +124,7 @@ class TechHeader extends StatelessWidget {
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
             style: TextStyle(fontSize: 13, color: t.text),
+            textAlignVertical: TextAlignVertical.center,
             decoration: techField(context, hint: kIdFieldHint),
             onSubmitted: (_) => onConnect(),
           ),
@@ -143,12 +146,6 @@ class TechHeader extends StatelessWidget {
           if (unread > 0) Positioned(top: 4, left: 4, child: IgnorePointer(child: TechBadge(unread))),
         ]),
         DolphinThemeSwitch(mode: themeMode, onChanged: onThemeMode),
-        IconButton(
-            key: const ValueKey('tech-settings'),
-            visualDensity: VisualDensity.compact,
-            tooltip: 'تنظیمات',
-            icon: Icon(Icons.settings_outlined, color: t.textMuted, size: 20),
-            onPressed: onSettings),
         PopupMenuButton<String>(
           key: const ValueKey('tech-staff-menu'),
           tooltip: 'حساب کارشناس',

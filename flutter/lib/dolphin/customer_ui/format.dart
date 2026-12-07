@@ -48,17 +48,17 @@ String snippet(String body, [int max = 60]) {
   return runes.length <= max ? flat : '${String.fromCharCodes(runes.take(max))}…';
 }
 
-/// The third line of a row (design C4.2): «علی رضایی: «ساعت ۱۱ وصل می‌شوم…» · ۱۰:۴۲», or «ثبت شد · دیروز».
+/// The third line of a row (design C4.2): «علی رضایی: «ساعت ۱۱ وصل می‌شوم…»، ۱۰:۴۲», or «ثبت شد، دیروز».
 String lastLine(CustomerRequestRow r, DateTime now) {
   final m = r.lastMessage;
-  if (m == null) return 'ثبت شد · ${shortTimeFa(r.updatedAt, now)}';
+  if (m == null) return 'ثبت شد، ${shortTimeFa(r.updatedAt, now)}';
   final who = m.fromStaff ? (m.authorName.isEmpty ? 'دلفین' : m.authorName) : 'شما';
-  return '$who: «${snippet(m.body)}» · ${shortTimeFa(m.at, now)}';
+  return '$who: «${snippet(m.body)}»، ${shortTimeFa(m.at, now)}';
 }
 
-/// The second line: «#۱۲۴ · نرم‌افزار حسابداری».
+/// The second line: «#۱۲۴، نرم‌افزار حسابداری».
 String metaLine(CustomerRequestRow r) =>
-    [requestNumberFa(r.number), if ((r.product ?? '').trim().isNotEmpty) r.product!.trim()].join(' · ');
+    [requestNumberFa(r.number), if ((r.product ?? '').trim().isNotEmpty) r.product!.trim()].join('، ');
 
 /// The red count on the main window's row: «۳», «۹۹+».
 String unreadBadge(int n) => n > 99 ? '${faDigits('99')}+' : faDigits('$n');

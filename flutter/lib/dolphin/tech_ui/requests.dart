@@ -108,7 +108,7 @@ class TechRequestsView extends StatelessWidget {
     final t = tokensOf(context);
     final closed = scope == RequestScope.closed;
     final old = !closed && isOldRequest(row.createdAt, n);
-    final where = [row.organization.name, if (row.pcName != null) row.pcName!, requestSource(row)].join(' · ');
+    final where = [row.organization.name, if (row.pcName != null) row.pcName!, requestSource(row)].join('، ');
     final hasPc = row.deviceId != null && row.rustdeskId != null;
     return TechPanel(
       key: ValueKey('request-${row.id}'),
@@ -142,15 +142,15 @@ class TechRequestsView extends StatelessWidget {
             ),
         ]),
         const SizedBox(height: 2),
-        TechHint('#${faDigits('${row.number}')} · $where', maxLines: 1),
+        TechHint('#${faDigits('${row.number}')}، $where', maxLines: 1),
         if (row.contactName != null || row.contactPhone != null || row.assigneeName != null)
           Row(children: [
             if (row.contactName != null) TechHint(row.contactName!),
             if (row.contactPhone != null) ...[
-              const TechHint(' · '),
+              const TechHint('، '),
               Text(faDigits(row.contactPhone!), textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, color: t.textMuted)),
             ],
-            if (row.assigneeName != null && !row.mine) TechHint(' · با ${row.assigneeName}'),
+            if (row.assigneeName != null && !row.mine) TechHint('، با ${row.assigneeName}'),
           ]),
         if (!closed) ...[
           const SizedBox(height: 6),
@@ -158,7 +158,6 @@ class TechRequestsView extends StatelessWidget {
             if (scope == RequestScope.queue)
               TechButton('برداشتن و تماس',
                   key: ValueKey('take-${row.id}'),
-                  kind: TechButtonKind.primary,
                   onPressed: busy ? null : () => onTakeAndCall(row))
             else if (hasPc)
               TechButton('تماس', key: ValueKey('call-${row.id}'), kind: TechButtonKind.primary, onPressed: busy ? null : () => onCall(row)),
