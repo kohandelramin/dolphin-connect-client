@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -115,7 +116,7 @@ class _DolphinCloseDialogViewState extends State<DolphinCloseDialogView> {
           ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(onPressed: widget.onCancel, child: const Text(kCloseCancel)),
+            child: TextButton(onPressed: widget.onCancel, child: const ButtonLabel(kCloseCancel)),
           ),
         ]),
       ),

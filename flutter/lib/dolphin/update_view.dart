@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -154,8 +155,8 @@ class DolphinUpdateView extends StatelessWidget {
     ];
     if (check.state == 'manual') {
       children.add(Wrap(spacing: 8, runSpacing: 8, children: [
-        FilledButton(onPressed: onDownloadPage, child: const Text('دریافت دستی')),
-        TextButton(onPressed: onClose, child: const Text('بستن')),
+        FilledButton(onPressed: onDownloadPage, child: const ButtonLabel('دریافت دستی')),
+        TextButton(onPressed: onClose, child: const ButtonLabel('بستن')),
       ]));
     } else if (error.isNotEmpty) {
       children.addAll([
@@ -170,10 +171,10 @@ class DolphinUpdateView extends StatelessWidget {
         Text(check.phone, style: TextStyle(height: 1.8, color: DolphinColors.ink)),
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          FilledButton(onPressed: onRetry, child: const Text('تلاش دوباره')),
-          if (onContinue != null) OutlinedButton(onPressed: onContinue, child: const Text('ادامه با همین نسخه')),
-          OutlinedButton(onPressed: onDownloadPage, child: const Text('دریافت دستی')),
-          TextButton(onPressed: onClose, child: const Text('بستن')),
+          FilledButton(onPressed: onRetry, child: const ButtonLabel('تلاش دوباره')),
+          if (onContinue != null) OutlinedButton(onPressed: onContinue, child: const ButtonLabel('ادامه با همین نسخه')),
+          OutlinedButton(onPressed: onDownloadPage, child: const ButtonLabel('دریافت دستی')),
+          TextButton(onPressed: onClose, child: const ButtonLabel('بستن')),
         ]),
       ]);
     } else {
@@ -199,7 +200,7 @@ class DolphinUpdateView extends StatelessWidget {
         // A lost link to the session count must never strand the customer: continue never cuts the session.
         if (progress.state == 'ready' && progress.waiting && onContinue != null) ...[
           const SizedBox(height: 12),
-          OutlinedButton(onPressed: onContinue, child: const Text('ادامه با همین نسخه')),
+          OutlinedButton(onPressed: onContinue, child: const ButtonLabel('ادامه با همین نسخه')),
         ],
       ]);
     }
@@ -319,7 +320,7 @@ class DolphinTechUpdatePopupView extends StatelessWidget {
             TextButton(
                 onPressed: onLater,
                 style: TextButton.styleFrom(foregroundColor: p.accent),
-                child: const Text(kTechUpdateLater)),
+                child: const ButtonLabel(kTechUpdateLater)),
           ]),
         ]),
       ),

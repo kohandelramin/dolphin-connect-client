@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../action_icons.dart';
 import '../tech/api.dart';
 import '../theme.dart' show kDolphinFont;
 import '../theme_tokens.dart';
@@ -114,20 +115,30 @@ class TechButton extends StatelessWidget {
   final TechButtonKind kind;
   final IconData? icon;
   final bool expand;
+
+  /// A row of three or more small buttons: the icon alone, the words on hover (DESIGN.md «Buttons»).
+  final bool iconOnly;
   const TechButton(this.label,
-      {super.key, required this.onPressed, this.kind = TechButtonKind.outline, this.icon, this.expand = false});
+      {super.key,
+      required this.onPressed,
+      this.kind = TechButtonKind.outline,
+      this.icon,
+      this.expand = false,
+      this.iconOnly = false});
 
   @override
   Widget build(BuildContext context) {
     final t = tokensOf(context);
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.radiusSmall));
-    const padding = EdgeInsets.symmetric(horizontal: 12);
-    const size = Size(0, 32);
+    final icon = this.icon ?? actionIcon(label);
+    final bare = label.isEmpty || (iconOnly && icon != null);
+    final padding = EdgeInsets.symmetric(horizontal: bare ? 0 : 12);
+    final size = Size(bare ? 34 : 0, 32);
     const text = TextStyle(fontFamily: kDolphinFont, fontSize: 12.5, fontWeight: FontWeight.w700);
     final child = icon == null
         ? Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)
-        : label.isEmpty
-            ? Icon(icon, size: 17)
+        : bare
+            ? Icon(icon, size: 17, semanticLabel: label.isEmpty ? null : label)
             : Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, size: 15),
             const SizedBox(width: 4),
@@ -176,7 +187,8 @@ class TechButton extends StatelessWidget {
               minimumSize: size, padding: padding, shape: shape, textStyle: text, foregroundColor: t.primaryText),
           child: child),
     };
-    return expand ? SizedBox(width: double.infinity, child: b) : b;
+    final sized = expand ? SizedBox(width: double.infinity, child: b) : b;
+    return bare && label.isNotEmpty ? Tooltip(message: label, child: sized) : sized;
   }
 }
 

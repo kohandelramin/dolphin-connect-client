@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -191,7 +192,7 @@ class _DolphinAcceptViewState extends State<DolphinAcceptView> {
                     style: FilledButton.styleFrom(
                         backgroundColor: DolphinColors.accentFill, foregroundColor: DolphinColors.onFill),
                     onPressed: () => widget.onAccept(_granted),
-                    child: const Text(kAcceptLabel),
+                    child: const ButtonLabel(kAcceptLabel),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -201,7 +202,7 @@ class _DolphinAcceptViewState extends State<DolphinAcceptView> {
                   key: const ValueKey('dolphin-deny'),
                   style: OutlinedButton.styleFrom(foregroundColor: DolphinColors.ink, backgroundColor: DolphinColors.surface),
                   onPressed: widget.onDeny,
-                  child: const Text(kDenyLabel),
+                  child: const ButtonLabel(kDenyLabel),
                 ),
               ),
             ]),
@@ -209,7 +210,7 @@ class _DolphinAcceptViewState extends State<DolphinAcceptView> {
               TextButton(
                 onPressed: () => onAcceptElevate(_granted),
                 style: TextButton.styleFrom(foregroundColor: DolphinColors.azureText),
-                child: const Text(kAcceptElevateLabel),
+                child: const ButtonLabel(kAcceptElevateLabel),
               ),
           ]),
         ),
@@ -437,7 +438,7 @@ class DolphinSessionView extends StatelessWidget {
                 key: const ValueKey('dolphin-session-end'),
                 style: FilledButton.styleFrom(backgroundColor: DolphinColors.danger, foregroundColor: DolphinColors.onFill),
                 onPressed: onEnd,
-                child: const Text('پایان'),
+                child: const ButtonLabel('پایان'),
               ),
             ),
           ]),
@@ -536,7 +537,7 @@ class _DolphinEndedViewState extends State<DolphinEndedView> {
           Text(kDolphinRebootHint,
               textAlign: TextAlign.center, style: TextStyle(color: DolphinColors.muted, fontSize: 12, height: 1.6)),
           const SizedBox(height: 10),
-          OutlinedButton(onPressed: _close, child: const Text('بستن')),
+          OutlinedButton(onPressed: _close, child: const ButtonLabel('بستن')),
         ]),
       ),
     );

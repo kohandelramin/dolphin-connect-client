@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -131,7 +132,7 @@ class DolphinCustomerSettingsView extends StatelessWidget {
                         foregroundColor: DolphinColors.azureText,
                         minimumSize: const Size(0, 36),
                         padding: const EdgeInsets.symmetric(horizontal: 8)),
-                    child: const Text(kOpenFolderLabel),
+                    child: const ButtonLabel(kOpenFolderLabel),
                   ),
               ]),
               tooltip: receiveFolder,

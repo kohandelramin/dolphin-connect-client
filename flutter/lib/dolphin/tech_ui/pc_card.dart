@@ -306,14 +306,17 @@ class _TechPcCardState extends State<TechPcCard> {
       const SizedBox(height: 6),
       Wrap(spacing: 6, runSpacing: 6, children: [
         TechButton('ثبت یادداشت',
+            iconOnly: true,
+            icon: Icons.note_add_outlined,
             onPressed: c.busy
                 ? null
                 : () async {
                     if (_note.text.trim().isEmpty) return;
                     if (await c.addNote(_note.text)) _note.clear();
                   }),
-        TechButton('پیام به مشتری', key: const ValueKey('tech-card-message'), onPressed: c.busy ? null : () => _message(context, c)),
+        TechButton('پیام به مشتری', iconOnly: true, key: const ValueKey('tech-card-message'), onPressed: c.busy ? null : () => _message(context, c)),
         TechButton('پایان تماس',
+            iconOnly: true,
             key: const ValueKey('tech-card-end'), kind: TechButtonKind.danger, onPressed: c.busy ? null : () => widget.onEndCall(ref)),
       ]),
     ];

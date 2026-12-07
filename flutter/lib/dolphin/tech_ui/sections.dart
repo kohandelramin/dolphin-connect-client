@@ -150,11 +150,12 @@ class _TechOrganizationsViewState extends State<TechOrganizationsView> {
         if (d.contractNote != null) ...[const SizedBox(height: 6), TechHint(d.contractNote!)],
         const SizedBox(height: 10),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          TechButton('رایانه‌های این سازمان', kind: TechButtonKind.primary, onPressed: () => widget.onShowPcs(org)),
+          TechButton('رایانه‌های این سازمان', iconOnly: true, kind: TechButtonKind.primary, onPressed: () => widget.onShowPcs(org)),
           if (widget.onAddPc != null)
             TechButton('افزودن رایانه',
+                iconOnly: true,
                 key: const ValueKey('org-add-pc'), icon: Icons.add, onPressed: () => widget.onAddPc!(d)),
-          TechButton('تاریخچه', onPressed: () => widget.onHistory(org)),
+          TechButton('تاریخچه', iconOnly: true, onPressed: () => widget.onHistory(org)),
         ]),
         const SizedBox(height: 12),
         const TechHeading('حساب‌های مشتری'),
@@ -442,11 +443,11 @@ class _TechNewOrganizationViewState extends State<TechNewOrganizationView> {
                     ltr: true, obscure: !_shown, maxLength: 200, onChanged: (_) => setState(() => _copied = false)),
                 const SizedBox(height: 6),
                 Wrap(spacing: 6, runSpacing: 6, children: [
-                  TechButton(_shown ? 'پنهان کردن' : 'نمایش رمز',
+                  TechButton(_shown ? 'پنهان کردن' : 'نمایش رمز', iconOnly: true,
                       key: const ValueKey('neworg-show'),
                       icon: _shown ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                       onPressed: () => setState(() => _shown = !_shown)),
-                  TechButton('ساختن رمز',
+                  TechButton('ساختن رمز', iconOnly: true,
                       key: const ValueKey('neworg-generate'),
                       icon: Icons.auto_fix_high,
                       onPressed: _busy
@@ -456,7 +457,7 @@ class _TechNewOrganizationViewState extends State<TechNewOrganizationView> {
                                 _shown = true;
                                 _copied = false;
                               })),
-                  TechButton(_copied ? 'کپی شد' : 'کپی رمز',
+                  TechButton(_copied ? 'کپی شد' : 'کپی رمز', iconOnly: true,
                       key: const ValueKey('neworg-copy'),
                       icon: Icons.copy,
                       onPressed: _password.text.isEmpty

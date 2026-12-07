@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -245,13 +246,13 @@ class DolphinUploadPanel extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            TextButton(onPressed: busy ? null : onClose, child: Text(done ? kCloseLabel : kCancelLabel)),
+            TextButton(onPressed: busy ? null : onClose, child: ButtonLabel(done ? kCloseLabel : kCancelLabel)),
             if (!done) ...[
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: busy ? null : onSend,
                 style: FilledButton.styleFrom(backgroundColor: DolphinColors.azure, foregroundColor: DolphinColors.onFill),
-                child: const Text(kSendLabel),
+                child: const ButtonLabel(kSendLabel),
               ),
             ],
           ]),
@@ -403,10 +404,10 @@ class DolphinHealthView extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           if (items == null)
-            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: onClose, child: const Text(kCloseLabel)))
+            Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: onClose, child: const ButtonLabel(kCloseLabel)))
           else
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              if (onAgain != null) TextButton(onPressed: onAgain, child: const Text(kCheckAgainLabel)),
+              if (onAgain != null) TextButton(onPressed: onAgain, child: const ButtonLabel(kCheckAgainLabel)),
               if (onSave != null) ...[
                 const SizedBox(width: 6),
                 OutlinedButton.icon(

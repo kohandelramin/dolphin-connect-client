@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -123,13 +124,13 @@ class _DolphinCallbackFormState extends State<DolphinCallbackForm> {
                 style: TextStyle(color: done ? DolphinColors.aquaText : DolphinColors.dangerText, fontSize: 13, height: 1.6)),
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-            TextButton(onPressed: sending ? null : widget.onClose, child: Text(done ? 'بستن' : 'انصراف')),
+            TextButton(onPressed: sending ? null : widget.onClose, child: ButtonLabel(done ? 'بستن' : 'انصراف')),
             if (!done) ...[
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: sending ? null : _send,
                 style: FilledButton.styleFrom(backgroundColor: DolphinColors.azure, foregroundColor: DolphinColors.onFill),
-                child: Text(sending ? 'در حال فرستادن…' : 'فرستادن'),
+                child: ButtonLabel(sending ? 'در حال فرستادن…' : 'فرستادن'),
               ),
             ],
           ]),

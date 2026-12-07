@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -59,7 +60,7 @@ class DolphinTechnicianIdView extends StatelessWidget {
                       style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: DolphinColors.ink)),
                 ),
               ),
-              TextButton(onPressed: id.isEmpty ? null : onCopy, child: const Text('کپی')),
+              TextButton(onPressed: id.isEmpty ? null : onCopy, child: const ButtonLabel('کپی')),
             ]),
             Text('این شناسه را در «حساب من» در پورتال ثبت کنید؛ سرور فقط اتصال از همین شناسه را می‌پذیرد.',
                 style: TextStyle(color: DolphinColors.muted, fontSize: 11.5)),

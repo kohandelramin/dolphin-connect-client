@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -105,7 +106,7 @@ class _DolphinInstallViewState extends State<DolphinInstallView> {
                   TextButton(onPressed: _ran ? null : () {
                     setState(() => _ran = true);
                     run();
-                  }, child: const Text('فقط این بار اجرا شود (بدون نصب)')),
+                  }, child: const ButtonLabel('فقط این بار اجرا شود (بدون نصب)')),
                 ],
               ],
             ],

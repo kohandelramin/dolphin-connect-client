@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -103,12 +104,12 @@ class DolphinSlowPicture extends StatelessWidget {
               Text(kSlowPictureText, textAlign: TextAlign.center, style: TextStyle(color: p.ink, height: 1.7)),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                OutlinedButton(onPressed: onKeepWaiting, child: const Text(kSlowKeepWaiting)),
-                if (cad) OutlinedButton(onPressed: onCtrlAltDel, child: const Text(kSlowSendCad)),
+                OutlinedButton(onPressed: onKeepWaiting, child: const ButtonLabel(kSlowKeepWaiting)),
+                if (cad) OutlinedButton(onPressed: onCtrlAltDel, child: const ButtonLabel(kSlowSendCad)),
                 FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: DolphinTheme.of(p.brightness).dangerFill),
                     onPressed: onDisconnect,
-                    child: const Text(kNoPictureDisconnect)),
+                    child: const ButtonLabel(kNoPictureDisconnect)),
               ]),
             ]),
       ),
@@ -164,12 +165,12 @@ class DolphinNoPictureHelp extends StatelessWidget {
             ),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            if (cad) FilledButton(onPressed: onCtrlAltDel, child: const Text(kNoPictureSendCad)),
-            OutlinedButton(onPressed: onWait, child: const Text(kNoPictureWait)),
+            if (cad) FilledButton(onPressed: onCtrlAltDel, child: const ButtonLabel(kNoPictureSendCad)),
+            OutlinedButton(onPressed: onWait, child: const ButtonLabel(kNoPictureWait)),
             TextButton(
                 style: TextButton.styleFrom(foregroundColor: p.dangerText),
                 onPressed: onDisconnect,
-                child: const Text(kNoPictureDisconnect)),
+                child: const ButtonLabel(kNoPictureDisconnect)),
           ]),
         ]),
       ),
@@ -275,7 +276,7 @@ class _DolphinWaitingForPictureState extends State<DolphinWaitingForPicture> {
         child: TextButton(
             style: TextButton.styleFrom(foregroundColor: p.dangerText),
             onPressed: widget.onDisconnect,
-            child: const Text(kNoPictureDisconnect)),
+            child: const ButtonLabel(kNoPictureDisconnect)),
       ),
     ]);
   }

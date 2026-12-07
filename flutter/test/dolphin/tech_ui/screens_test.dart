@@ -469,7 +469,7 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('neworg-copy')));
         await tester.pump();
         expect(copies, ['Kp7mWq3xRt9a']);
-        expect(find.text('کپی شد'), findsOneWidget);
+        expect(find.byTooltip('کپی شد'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('neworg-submit')));
         await tester.pump();
         expect(sent.single.account!.username, '1410');

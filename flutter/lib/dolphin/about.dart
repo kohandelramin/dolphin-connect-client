@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -84,7 +85,7 @@ Future<void> showDolphinAboutDialog(BuildContext context) => showDialog<void>(
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  child: TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('بستن')),
+                  child: TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const ButtonLabel('بستن')),
                 ),
               ),
             ]),

@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 
 import 'digits.dart';
@@ -170,8 +171,8 @@ class DolphinDemoConfirmView extends StatelessWidget {
             ]),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: [
-              FilledButton(key: const ValueKey('dolphin-demo-start'), onPressed: onStart, child: const Text(kDemoStart)),
-              OutlinedButton(onPressed: onCancel, child: const Text(kDemoCancel)),
+              FilledButton(key: const ValueKey('dolphin-demo-start'), onPressed: onStart, child: const ButtonLabel(kDemoStart)),
+              OutlinedButton(onPressed: onCancel, child: const ButtonLabel(kDemoCancel)),
             ]),
           ]),
         ),
@@ -188,7 +189,7 @@ class DolphinDemoWaitView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _techLine(context, Icons.hourglass_top, null, text,
-      OutlinedButton(key: const ValueKey('dolphin-demo-wait-cancel'), onPressed: onCancel, child: const Text(kDemoWaitCancel)));
+      OutlinedButton(key: const ValueKey('dolphin-demo-wait-cancel'), onPressed: onCancel, child: const ButtonLabel(kDemoWaitCancel)));
 }
 
 /// The PC's last word in the technician's session; «بستن» closes the session window (a demo never becomes a control
@@ -200,7 +201,7 @@ class DolphinDemoAnswerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _techLine(context, Icons.info_outline, true, text,
-      OutlinedButton(key: const ValueKey('dolphin-demo-close'), onPressed: onClose, child: const Text(kDemoClose)));
+      OutlinedButton(key: const ValueKey('dolphin-demo-close'), onPressed: onClose, child: const ButtonLabel(kDemoClose)));
 }
 
 Widget _techLine(BuildContext context, IconData icon, bool? warn, String text, Widget button) {
@@ -262,7 +263,7 @@ class DolphinDemoBar extends StatelessWidget {
                     minimumSize: const Size(64, 32),
                     padding: const EdgeInsets.symmetric(horizontal: 14)),
                 onPressed: onEnd,
-                child: const Text(kDemoEnd),
+                child: const ButtonLabel(kDemoEnd),
               ),
             ]),
           ),
@@ -381,7 +382,7 @@ class DolphinDemoAskView extends StatelessWidget {
                     style: FilledButton.styleFrom(
                         backgroundColor: DolphinColors.accentFill, foregroundColor: DolphinColors.onFill),
                     onPressed: onSee,
-                    child: const Text(kDemoSee),
+                    child: const ButtonLabel(kDemoSee),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -391,7 +392,7 @@ class DolphinDemoAskView extends StatelessWidget {
                     key: const ValueKey('dolphin-demo-no'),
                     style: OutlinedButton.styleFrom(foregroundColor: DolphinColors.ink, backgroundColor: DolphinColors.surface),
                     onPressed: onNo,
-                    child: const Text(kDemoNo)),
+                    child: const ButtonLabel(kDemoNo)),
               ),
             ]),
           ),
@@ -460,7 +461,7 @@ class DolphinDemoWindowBar extends StatelessWidget {
                     foregroundColor: DolphinColors.onFill,
                     minimumSize: const Size(64, 34)),
                 onPressed: onEnd,
-                child: const Text(kDemoEnd),
+                child: const ButtonLabel(kDemoEnd),
               ),
             ]),
           ),
@@ -498,7 +499,7 @@ class DolphinDemoEndedView extends StatelessWidget {
               OutlinedButton(
                 style: OutlinedButton.styleFrom(foregroundColor: DolphinColors.ink, backgroundColor: DolphinColors.surface),
                 onPressed: onClose,
-                child: const Text(kDemoClose),
+                child: const ButtonLabel(kDemoClose),
               ),
             ]),
           ),

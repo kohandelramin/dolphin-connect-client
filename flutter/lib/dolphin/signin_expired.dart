@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -84,7 +85,7 @@ class DolphinSignInExpired extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13.5, height: 1.8, color: DolphinColors.muted)),
                   const SizedBox(height: 18),
-                  FilledButton(onPressed: onSignIn, child: const Text(kSignInAgainLabel)),
+                  FilledButton(onPressed: onSignIn, child: const ButtonLabel(kSignInAgainLabel)),
                 ]),
               ),
             ),

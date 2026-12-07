@@ -3,6 +3,19 @@
 Versions follow SemVer (`dolphin/version.txt`; owner decision D3). Customer x64, customer x86 and technician x64 are
 released together. Each entry has a short Persian note for customers.
 
+## 2.4.0 — ۱۶ آذر ۱۴۰۵ (2026-12-07)
+
+All three apps. A design pass (portal `docs/design/DESIGN.md`) and the owner's button layout. No change to connection,
+consent or the server protocol is intended. Checked with the Dart tests under `test/dolphin`; **not run on a real PC
+before release**.
+
+- Technician: one header height, aligned columns and cards, and a switch that is off looks off.
+- Technician and customer x64: every button has an icon with its words. Rows of three or more small buttons are icons
+  only, with the words on hover.
+- Also carries the 2.3.0 customer change below (the heartbeat reports a closed window) to the customer apps.
+
+Persian: «ظاهر برنامه مرتب‌تر شد و دکمه‌ها نماد دارند.»
+
 ## 2.3.0 — technician only (2026-12-01, portal ADR-0019); customer apps stay on 2.2.1
 
 The owner tried the test build 2.3.0-dev.56 and asked for the technician app alone on the portal. Built again from the

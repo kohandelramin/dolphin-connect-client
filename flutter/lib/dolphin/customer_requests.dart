@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
@@ -552,12 +553,12 @@ class _DolphinCustomerRequestsState extends State<DolphinCustomerRequests> {
             backgroundColor: DolphinColors.surface,
             content: Text(kCancelQuestion, style: TextStyle(color: DolphinColors.ink, fontSize: 14)),
             actions: [
-              TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text(kCancelNo)),
+              TextButton(onPressed: () => Navigator.of(context).pop(false), child: const ButtonLabel(kCancelNo)),
               FilledButton(
                 key: const ValueKey('c4-cancel-yes'),
                 onPressed: () => Navigator.of(context).pop(true),
                 style: FilledButton.styleFrom(backgroundColor: DolphinColors.danger, foregroundColor: DolphinColors.onFill),
-                child: const Text(kCancelYes),
+                child: const ButtonLabel(kCancelYes),
               ),
             ],
           ),

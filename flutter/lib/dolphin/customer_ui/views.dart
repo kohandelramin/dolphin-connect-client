@@ -1,3 +1,4 @@
+import '../action_icons.dart';
 import 'package:flutter/material.dart';
 
 import '../customer_api/api.dart';
@@ -356,7 +357,7 @@ class CustomerListView extends StatelessWidget {
             if (onRetry != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(onPressed: onRetry, child: const Text(kRetry)),
+                child: TextButton(onPressed: onRetry, child: const ButtonLabel(kRetry)),
               ),
           ] else if (rows == null)
             const CustomerLoading()
@@ -580,7 +581,7 @@ class CustomerNewRequestView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: OutlinedButton(onPressed: busy ? null : onCancel, child: const Text(kCancelButton))),
+            Expanded(child: OutlinedButton(onPressed: busy ? null : onCancel, child: const ButtonLabel(kCancelButton))),
           ]),
         ]),
       ),
@@ -853,7 +854,7 @@ class CustomerRequestView extends StatelessWidget {
           key: const ValueKey('c4-send-message'),
           onPressed: sendBusy ? null : onSend,
           style: FilledButton.styleFrom(minimumSize: const Size(64, 44)),
-          child: const Text(kSendButton),
+          child: const ButtonLabel(kSendButton),
         ),
       ]),
     );
@@ -917,7 +918,7 @@ class CustomerRequestView extends StatelessWidget {
                 key: const ValueKey('c4-cancel-request'),
                 onPressed: onCancelRequest,
                 style: TextButton.styleFrom(foregroundColor: DolphinColors.dangerText),
-                child: const Text(kCancelRequest),
+                child: const ButtonLabel(kCancelRequest),
               ),
             ),
           ],
@@ -1024,7 +1025,7 @@ class CustomerAccountView extends StatelessWidget {
           FilledButton(
             key: const ValueKey('c4-save-password'),
             onPressed: busy ? null : onSave,
-            child: const Text(kSave),
+            child: const ButtonLabel(kSave),
           ),
           const SizedBox(height: 18),
           Divider(height: 1, color: DolphinColors.line),
@@ -1066,7 +1067,7 @@ class CustomerWaitView extends StatelessWidget {
             if (onRetry != null)
               Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(onPressed: onRetry, child: const Text(kRetry))),
+                  child: TextButton(onPressed: onRetry, child: const ButtonLabel(kRetry))),
           ],
         ]),
       ),

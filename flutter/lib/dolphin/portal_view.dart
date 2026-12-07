@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -155,7 +156,7 @@ class _DolphinPortalViewState extends State<DolphinPortalView> {
               const SizedBox(height: 14),
               OutlinedButton(
                 onPressed: () => launchUrl(Uri.parse(_home)),
-                child: const Text('باز کردن در مرورگر'),
+                child: const ButtonLabel('باز کردن در مرورگر'),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 
 import 'home_view.dart';
@@ -163,7 +164,7 @@ class _DolphinFirstRunViewState extends State<DolphinFirstRunView> {
                   key: const ValueKey('dolphin-firstrun-skip'),
                   onPressed: widget.onNext,
                   style: OutlinedButton.styleFrom(backgroundColor: DolphinColors.surface),
-                  child: const Text(kFirstRunSkipLabel),
+                  child: const ButtonLabel(kFirstRunSkipLabel),
                 ),
               ),
               const SizedBox(width: 8),
@@ -172,7 +173,7 @@ class _DolphinFirstRunViewState extends State<DolphinFirstRunView> {
               child: FilledButton(
                 key: const ValueKey('dolphin-firstrun-next'),
                 onPressed: _next,
-                child: Text(last ? kFirstRunDoneLabel : kFirstRunNextLabel),
+                child: ButtonLabel(last ? kFirstRunDoneLabel : kFirstRunNextLabel),
               ),
             ),
           ]),

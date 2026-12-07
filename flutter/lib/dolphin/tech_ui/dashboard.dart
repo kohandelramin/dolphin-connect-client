@@ -597,17 +597,18 @@ class PcList extends StatelessWidget {
   }
 
   List<Widget> _buttons(Computer pc, PcState state) {
-    if (state == PcState.offline) return [TechButton('روشن کن', onPressed: () => actions.wake(pc))];
+    if (state == PcState.offline) return [TechButton('روشن کن', iconOnly: true, onPressed: () => actions.wake(pc))];
     if (state == PcState.busy) {
-      return [TechButton('گرفتن جلسه', onPressed: actions.busy ? null : () => actions.connect(pc))];
+      return [TechButton('گرفتن جلسه', iconOnly: true, onPressed: actions.busy ? null : () => actions.connect(pc))];
     }
     return [
       TechButton('اتصال',
+          iconOnly: true,
           key: ValueKey('connect-${pc.id}'),
           onPressed: actions.busy ? null : () => actions.connect(pc)),
       if (!pc.fromCache) ...[
         const SizedBox(width: 4),
-        TechButton('دمو', onPressed: actions.busy ? null : () => actions.demo(pc)),
+        TechButton('دمو', iconOnly: true, onPressed: actions.busy ? null : () => actions.demo(pc)),
       ],
     ];
   }

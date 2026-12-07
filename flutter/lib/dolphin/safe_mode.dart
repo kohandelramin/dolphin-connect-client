@@ -1,3 +1,4 @@
+import 'action_icons.dart';
 import 'package:flutter/material.dart';
 
 import 'digits.dart';
@@ -130,8 +131,8 @@ class DolphinSafeModeAskView extends StatelessWidget {
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 8, children: [
               FilledButton(
-                  key: const ValueKey('dolphin-safe-mode-confirm'), onPressed: onConfirm, child: const Text(kSafeModeRestart)),
-              OutlinedButton(onPressed: onCancel, child: const Text(kSafeModeCancel)),
+                  key: const ValueKey('dolphin-safe-mode-confirm'), onPressed: onConfirm, child: const ButtonLabel(kSafeModeRestart)),
+              OutlinedButton(onPressed: onCancel, child: const ButtonLabel(kSafeModeCancel)),
             ]),
           ]),
         ),
@@ -169,7 +170,7 @@ class DolphinSafeModeAnswerView extends StatelessWidget {
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: OutlinedButton(onPressed: onClose, child: const Text(kSafeModeOk)),
+              child: OutlinedButton(onPressed: onClose, child: const ButtonLabel(kSafeModeOk)),
             ),
           ]),
         ),
@@ -256,7 +257,7 @@ class DolphinRestartNoticeView extends StatelessWidget {
               key: const ValueKey('dolphin-restart-cancel'),
               style: FilledButton.styleFrom(backgroundColor: DolphinColors.danger),
               onPressed: done ? null : onCancel,
-              child: const Text(kRestartCancel),
+              child: const ButtonLabel(kRestartCancel),
             ),
           ),
         ),
@@ -343,9 +344,9 @@ class DolphinSafeModeReturnConfirm extends StatelessWidget {
                     child: FilledButton(
                         key: const ValueKey('dolphin-safe-mode-return-confirm'),
                         onPressed: onConfirm,
-                        child: const Text(kSafeModeRestart))),
+                        child: const ButtonLabel(kSafeModeRestart))),
                 const SizedBox(width: 8),
-                Expanded(child: OutlinedButton(onPressed: onCancel, child: const Text(kSafeModeCancel))),
+                Expanded(child: OutlinedButton(onPressed: onCancel, child: const ButtonLabel(kSafeModeCancel))),
               ]),
             ]),
           ),
