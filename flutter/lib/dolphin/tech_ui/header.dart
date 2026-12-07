@@ -75,7 +75,8 @@ class TechHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(99),
             onTap: myId.isEmpty ? null : onCopyId,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(color: t.surfaceAlt, borderRadius: BorderRadius.circular(99)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Text('شناسه‌ی من ', style: TextStyle(fontSize: 11, color: t.text)),
@@ -130,10 +131,14 @@ class TechHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        TechButton(kConnectLabel,
-            key: const ValueKey('tech-connect'), kind: TechButtonKind.primary, onPressed: busy ? null : onConnect),
+        SizedBox(
+            height: 36,
+            child: TechButton(kConnectLabel,
+                key: const ValueKey('tech-connect'), kind: TechButtonKind.primary, onPressed: busy ? null : onConnect)),
         const SizedBox(width: 6),
-        TechButton(kDemoLabel, key: const ValueKey('tech-demo'), onPressed: busy ? null : onDemo),
+        SizedBox(
+            height: 36,
+            child: TechButton(kDemoLabel, key: const ValueKey('tech-demo'), onPressed: busy ? null : onDemo)),
         const SizedBox(width: 4),
         Stack(clipBehavior: Clip.none, children: [
           IconButton(
@@ -167,7 +172,8 @@ class TechHeader extends StatelessWidget {
             ),
           ],
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(color: t.surfaceAlt, borderRadius: BorderRadius.circular(99)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.person_outline, size: 15, color: t.text),
