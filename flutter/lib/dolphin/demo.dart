@@ -9,9 +9,9 @@ import 'theme.dart';
 /// the wiring is demo_hooks.dart, the rules on both PCs src/dolphin_demo_core.rs.
 ///
 /// The technician's session asks the customer's PC over the session (`session_set_common` key [kDolphinDemoKey], sent
-/// as the existing `Misc::PluginRequest`); every answer comes back as a `MessageBox` of the same type. The customer
-/// presses «دیدن» first, then their app connects back to the technician's over upstream's switch sides and shows his
-/// screen, view only.
+/// as the existing `Misc::PluginRequest`); every answer comes back as a `MessageBox` of the same type. Since 2026-12-13
+/// the customer is not asked: their app connects back to the technician's at once over upstream's switch sides and
+/// shows his screen, view only. The customer's prompt below (`DolphinDemoAskView`) is no longer shown by the PC.
 
 /// `session_set_common` key on the technician's side, and the `MessageBox` type of every answer from the PC.
 const kDolphinDemoKey = 'dolphin-demo';
@@ -45,7 +45,7 @@ String demoIntentValue(String peerId, bool all) => '${demoScreensValue(all)}:${p
 
 // ---- the technician ----
 
-const kDemoConfirmLine = 'مشتری صفحه‌ی شما را می‌بیند ولی نمی‌تواند چیزی را کنترل کند.';
+const kDemoConfirmLine = 'دمو بلافاصله شروع می‌شود. مشتری صفحه‌ی شما را می‌بیند ولی نمی‌تواند چیزی را کنترل کند.';
 const kDemoAllScreens = 'همه‌ی صفحه‌های من';
 const kDemoAllScreensOff = 'فقط صفحه‌ی اصلی شما نشان داده می‌شود.';
 const kDemoAllScreensOn = 'مشتری می‌تواند همه‌ی صفحه‌های شما را ببیند.';
@@ -54,7 +54,7 @@ const kDemoCancel = 'انصراف';
 const kDemoWaitCancel = 'لغو';
 const kDemoClose = 'بستن';
 const kDemoEnd = 'پایان دمو';
-const kDemoAsking = 'از مشتری پرسیده می‌شود…';
+const kDemoAsking = 'دمو شروع می‌شود…';
 const kDemoUnsupported = 'دمو برای این رایانه (ویندوز ۷/۸) در دسترس نیست';
 const kDemoOldApp = 'برنامه‌ی دلفین کانکت این رایانه قدیمی است؛ پس از به‌روزرسانی آن دوباره امتحان کنید.';
 const kDemoNoReply = 'برنامه‌ی این رایانه جواب نداد؛ شاید نسخه‌ی آن قدیمی است.';
@@ -89,7 +89,7 @@ class DemoAnswer {
 
 const _fallback = {
   'asking': 'از مشتری پرسیده شد؛ منتظر «دیدن» است.',
-  'accepted': 'مشتری «دیدن» را زد.',
+  'accepted': 'دمو شروع شد.',
   'refused': 'مشتری دمو را نپذیرفت.',
   'no-answer': 'مشتری جواب نداد.',
   'unsupported': kDemoUnsupported,

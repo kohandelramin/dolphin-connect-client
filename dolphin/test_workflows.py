@@ -1326,16 +1326,24 @@ class DemoWiringTest(unittest.TestCase):
         for never in ("direct_server", "lan::start_listening", "hbbs_http::sync::start", "start_auto_update"):
             self.assertNotIn(never, listen)
 
-    def test_the_customer_is_asked_first(self):
+    def test_the_demo_starts_without_asking_the_customer(self):
+        # Owner decision 2026-12-13 (ADR-0020): the customer who gave the technician their ID wants the demo.
         conn = self.read("src", "server", "connection.rs")
         arm = conn.split("Some(misc::Union::PluginRequest(p)) if crate::dolphin_demo_core::is_request(&p.id) => {", 1)
-        self.assertIn("self.dolphin_demo_request(&p.content).await;", arm[1][:200])
+        self.assertIn("if !self.dolphin_demo_request(&p.content).await {\n                            return false;", arm[1][:260])
         # before upstream's own arm, which would hand it to the side pane's paste
         self.assertIn("Some(misc::Union::PluginRequest(p)) => {", arm[1])
-        req = conn.split("async fn dolphin_demo_request(&mut self, content: &[u8]) {", 1)[1].split("\n    }\n", 1)[0]
+        req = conn.split("async fn dolphin_demo_request(&mut self, content: &[u8]) -> bool {", 1)[1].split("\n    }\n", 1)[0]
+        # still only for the authorised remote session, never the x86 build, a pause or a Safe Mode restart
         self.assertIn("if !self.is_authed_remote_conn() || self.view_camera {", req)
         self.assertIn('ui: cfg!(feature = "flutter"),', req)
-        self.assertNotIn("launch_view", req)
+        self.assertIn("paused: self.dolphin_paused,", req)
+        self.assertIn("busy: self.dolphin_restart.is_some(),", req)
+        # no prompt: nothing is sent to the customer's window, the answer path starts the demo and audits it
+        self.assertNotIn("CM_ASK", req)
+        self.assertNotIn("send_to_cm", req)
+        self.assertNotIn("Answer::Asking", req)
+        self.assertIn("self.dolphin_demo_answer(true).await", req)
         ans = conn.split("async fn dolphin_demo_answer(&mut self, see: bool) -> bool {", 1)[1].split("\n    }\n", 1)[0]
         self.assertLess(ans.index("} else if crate::dolphin_demo::launch_view(&self.lr.my_id, &uuid) {"),
                         ans.index('self.post_conn_audit(json!({ "action": rules::AUDIT_ACTION }));'))

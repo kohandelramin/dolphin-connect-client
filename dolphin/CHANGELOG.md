@@ -3,6 +3,22 @@
 Versions follow SemVer (`dolphin/version.txt`; owner decision D3). Customer x64, customer x86 and technician x64 are
 released together. Each entry has a short Persian note for customers.
 
+## Unreleased — «ارائه دمو» starts at once (owner, 2026-12-13; portal ADR-0020)
+
+Customer apps (x64) and the technician app. **Not built, not run on a PC.** Checked: the std-only Rust tests of
+`src/dolphin_demo_core.rs` (13), `cargo check --features flutter`, the Python tests (280), the Flutter tests under
+`test/dolphin/demo_test.dart` and `test/dolphin/tech_ui`.
+
+- Customer: the «دیدن» / «نه» prompt is no longer shown. When the technician starts «ارائه دمو», the PC starts its demo
+  window and connects back at once (it still refuses on Windows 7/8, while paused, and during a Safe Mode restart). The
+  first connection is consented to as before; the demo is still view only and has «پایان دمو».
+- Technician: the wording says the demo starts («دمو شروع می‌شود…», «دمو شروع شد»), not that the customer is asked.
+- The prompt's code stays, unreached.
+- This does **not** change the connect-back itself: if the customer's PC cannot reach the technician's app after the
+  prompt, it will not after this either (owner reported nothing showing after «دیدن» on 2.4.0).
+
+Persian: «ارائه دمو بدون پرسیدن از مشتری و بلافاصله شروع می‌شود.»
+
 ## 2.4.0 — ۱۶ آذر ۱۴۰۵ (2026-12-07)
 
 All three apps. A design pass (portal `docs/design/DESIGN.md`) and the owner's button layout. No change to connection,

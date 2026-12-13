@@ -3115,38 +3115,39 @@ impl Connection {
     }
 
     /// Dolphin Connect (demo): «ارائه دمو» from the technician's session, only for an authorised remote session
-    /// (src/dolphin_demo_core.rs `decide`). The customer's window asks «دیدن» / «نه» first; the x86 build, a pause or
-    /// another open prompt get a Persian refusal instead. Nothing is shown or started here.
-    async fn dolphin_demo_request(&mut self, content: &[u8]) {
+    /// (src/dolphin_demo_core.rs `decide`). Owner decision 2026-12-13: the customer is not asked; whoever gave the
+    /// technician their ID wants the demo. The demo window starts at once over upstream's switch-back, the technician is
+    /// told, and the first connection ends. The first connection itself was consented to as always (Accept, one-time
+    /// code or the fixed password); the demo is view only and the customer's window has «پایان دمو». The x86 build, a
+    /// pause or a Safe Mode restart in progress get a Persian refusal instead. False: the first connection ended.
+    async fn dolphin_demo_request(&mut self, content: &[u8]) -> bool {
         use crate::dolphin_demo_core::{self as rules, Answer};
         let Some(uuid) = rules::parse_uuid(content) else {
-            return;
+            return true;
         };
         if !self.is_authed_remote_conn() || self.view_camera {
-            return;
+            return true;
         }
+        // No prompt, so the customer's window need not be ready (`window`), and nothing else is on it but a restart notice.
         let scene = rules::Scene {
             ui: cfg!(feature = "flutter"),
             paused: self.dolphin_paused,
-            busy: self.dolphin_demo_ask.is_some() || self.dolphin_restart.is_some(),
-            window: self.dolphin_cm_started,
+            busy: self.dolphin_restart.is_some(),
+            window: true,
         };
-        let answer = match rules::decide(&scene) {
-            Err(refusal) => Answer::NotAsked(refusal),
-            Ok(()) => {
-                self.dolphin_demo_ask = Some((uuid, crate::dolphin_session_core::mono_ms()));
-                self.send_to_cm(ipc::Data::SwitchPermission {
-                    name: rules::CM_ASK.to_owned(),
-                    enabled: true,
-                });
-                Answer::Asking
-            }
-        };
-        log::info!("Dolphin demo: asked by the technician: {}", answer.code());
-        self.send(crate::dolphin_demo::answer_message(answer)).await;
+        if let Err(refusal) = rules::decide(&scene) {
+            let answer = Answer::NotAsked(refusal);
+            log::info!("Dolphin demo: not started: {}", answer.code());
+            self.send(crate::dolphin_demo::answer_message(answer)).await;
+            return true;
+        }
+        log::info!("Dolphin demo: requested by the technician; starting at once");
+        self.dolphin_demo_ask = Some((uuid, crate::dolphin_session_core::mono_ms()));
+        self.dolphin_demo_answer(true).await
     }
 
-    /// Dolphin Connect (demo): the customer's «دیدن» (`true`) or «نه». «دیدن» starts the demo window over upstream's
+    /// Dolphin Connect (demo): starts the demo («دیدن», `true`; since 2026-12-13 sent by [`Self::dolphin_demo_request`]
+    /// itself) or refuses it (`false`, only from an old prompt). It starts the demo window over upstream's
     /// switch-back and is audited (the portal's engine.demo_viewed). False: the first connection ended.
     async fn dolphin_demo_answer(&mut self, see: bool) -> bool {
         use crate::dolphin_demo_core::{self as rules, Answer};
@@ -4610,9 +4611,12 @@ impl Connection {
                         self.chat_unanswered = true;
                         self.update_auto_disconnect_timer();
                     }
-                    // Dolphin Connect (demo): «ارائه دمو»; the customer is asked first (src/dolphin_demo_core.rs).
+                    // Dolphin Connect (demo): «ارائه دمو» starts at once, with no prompt (owner 2026-12-13,
+                    // src/dolphin_demo_core.rs).
                     Some(misc::Union::PluginRequest(p)) if crate::dolphin_demo_core::is_request(&p.id) => {
-                        self.dolphin_demo_request(&p.content).await;
+                        if !self.dolphin_demo_request(&p.content).await {
+                            return false;
+                        }
                     }
                     // Dolphin Connect (DD-50, DD-6): the technician's paste or keyboard language (src/dolphin_panel.rs).
                     Some(misc::Union::PluginRequest(p)) => {

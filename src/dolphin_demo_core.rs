@@ -9,16 +9,17 @@
 //! 1. The technician's session (an ordinary, portal-authorized connection to the customer's PC) sends the existing
 //!    `Misc::PluginRequest` [`REQUEST_ID`] with a fresh uuid. Its own app starts a [`DemoBook`] wait and registers with
 //!    our server for at most [`WAIT_SECS`], the only time an outgoing-only app can be reached.
-//! 2. The customer's PC asks first ([`decide`], the window's «دیدن» / «نه», [`ASK_SECS`]); every answer goes back as the
-//!    existing `MessageBox` [`ANSWER_MSGTYPE`]. On «دیدن» it does what upstream's switch sides does: it marks the uuid as
-//!    pending, starts `--connect <technician> --switch_uuid <uuid>` and ends the first connection.
+//! 2. The customer's PC does not ask (owner decision 2026-12-13: the customer who gave the technician their ID wants the
+//!    demo; before that it asked «دیدن» / «نه» for [`ASK_SECS`]). After [`decide`] it does what upstream's switch sides
+//!    does at once: it marks the uuid as pending, starts `--connect <technician> --switch_uuid <uuid>` and ends the
+//!    first connection; its answer goes back as the existing `MessageBox` [`ANSWER_MSGTYPE`].
 //! 3. The technician's app takes exactly one incoming connection ([`pre_login`], [`DemoBook::claim`]): a switch-back
 //!    login from that customer's ID with that uuid, once, inside the wait. Any password login is refused before a
 //!    password is read. The demo connection is view only ([`inbound_allowed`]): no keyboard, mouse, clipboard, files,
 //!    sound or control, and the technician's other screens only when he chose «همه‌ی صفحه‌های من».
 //!
-//! Consent (ADR-0015, ADR-0016) is unchanged and never shortened: the first connection is authorized as usual (Accept,
-//! one-time code or the fixed password), and the customer always presses «دیدن» before anything is shown.
+//! The first connection is authorized as usual (Accept, one-time code or the fixed password, ADR-0015, ADR-0016); the demo
+//! only shows the technician's own screen, view only, in a window that has «پایان دمو» (ADR-0020).
 
 // The x86 (Sciter) customer build has no demo: the technician's side is unused there.
 #![cfg_attr(not(feature = "flutter"), allow(dead_code))]
@@ -152,9 +153,11 @@ pub fn ask_expired(asked_ms: u64, now_ms: u64) -> bool {
 /// What the customer's PC tells the technician.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Answer {
-    /// The prompt is on the customer's screen.
+    /// The prompt is on the customer's screen. Not sent since 2026-12-13 (the demo starts without a prompt); the
+    /// technician app still understands it from a customer app that has the prompt.
+    #[allow(dead_code)]
     Asking,
-    /// «دیدن»: the customer's PC connects back.
+    /// The customer's PC starts its demo window and connects back (before 2026-12-13 this followed «دیدن»).
     Accepted,
     /// «نه».
     Refused,
@@ -188,7 +191,7 @@ impl Answer {
     pub fn text(self) -> &'static str {
         match self {
             Answer::Asking => "از مشتری پرسیده شد؛ منتظر «دیدن» است.",
-            Answer::Accepted => "مشتری «دیدن» را زد؛ رایانه‌ی مشتری به رایانه‌ی شما وصل می‌شود.",
+            Answer::Accepted => "دمو شروع شد؛ رایانه‌ی مشتری به رایانه‌ی شما وصل می‌شود.",
             Answer::Refused => "مشتری دمو را نپذیرفت.",
             Answer::NoAnswer => "مشتری در یک دقیقه جواب نداد.",
             Answer::NotStarted => "پنجره‌ی دمو روی رایانه‌ی مشتری باز نشد؛ دوباره امتحان کنید.",

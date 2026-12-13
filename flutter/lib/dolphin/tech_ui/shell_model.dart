@@ -365,7 +365,7 @@ class TechShellModel extends ChangeNotifier {
       case Connected():
         services.connection.reachable();
         if (!demo) _launched[pc.rustdeskId] = pc;
-        say(demo ? 'از «$name» پرسیده می‌شود که دمو را ببیند…' : 'پنجره‌ی اتصال به «$name» باز شد.', ok: true);
+        say(demo ? 'دمو برای «$name» شروع می‌شود…' : 'پنجره‌ی اتصال به «$name» باز شد.', ok: true);
       case WaitingForCode():
         services.connection.reachable();
         _launched[pc.rustdeskId] = pc;
