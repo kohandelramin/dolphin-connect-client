@@ -95,6 +95,16 @@ pub fn is_request(id: &str) -> bool {
     id == REQUEST_ID
 }
 
+/// Whether a connection asks the rendezvous server for its TCP key exchange before the punch or relay request (upstream's
+/// `legacy_secure`). Upstream asks for a connection with a token (Pro) or with a switch code (switch sides, which the
+/// demo's connect-back is). Our hbbs (rustdesk-server OSS 1.1.16) never sends a key exchange on its TCP port: the
+/// client waited `READ_TIMEOUT` (18 s) and failed with «Failed to secure tcp: deadline has elapsed», so the customer's
+/// demo window never connected (owner's logs, 2026-12-15). Only a token asks now. The switch code travels as the base64
+/// of a SHA-256 of the one-time uuid; the uuid itself only goes over the peer connection, which is encrypted end to end.
+pub fn rendezvous_key_exchange(key_set: bool, token_set: bool) -> bool {
+    key_set && token_set
+}
+
 /// The dashboard's intent `<screens>:<peer id>`: the peer and whether all screens; `None` when malformed.
 pub fn parse_intent(value: &str) -> Option<(String, bool)> {
     let (screens, peer) = value.split_once(':')?;
@@ -375,6 +385,14 @@ mod tests {
         assert_eq!(parse_uuid(U.replace('-', "x").as_bytes()), None);
         assert_eq!(parse_uuid(U.replacen('6', "g", 1).as_bytes()), None);
         assert_eq!(parse_uuid(&[0xff; 36]), None);
+    }
+
+    #[test]
+    fn the_connect_back_does_not_wait_for_a_key_exchange_our_hbbs_never_sends() {
+        assert!(!rendezvous_key_exchange(true, false)); // a switch code alone (the demo's connect-back)
+        assert!(!rendezvous_key_exchange(false, false));
+        assert!(rendezvous_key_exchange(true, true)); // a token (Pro) still does
+        assert!(!rendezvous_key_exchange(false, true)); // no server key, nothing to verify against
     }
 
     #[test]

@@ -16,8 +16,13 @@ Customer apps (x64) and the technician app. **Not built, not run on a PC.** Chec
 - The prompt's code stays, unreached.
 - Customer: the demo window's «اتصال به رایانه‌ی کارشناس برقرار نشد» / «دمو تمام شد» box paints its own light ground; on a dark
   Windows theme its dark text was invisible on the dark dialog (owner's screenshot, 2026-12-15).
-- This does **not** change the connect-back itself: if the customer's PC cannot reach the technician's app after the
-  prompt, it will not after this either (owner reported nothing showing after «دیدن» on 2.4.0).
+- **The demo's connect-back works now (the real bug).** The customer's demo window waited 18 s for a key exchange that
+  our hbbs (rustdesk-server OSS 1.1.16) never sends on its TCP port and then failed with «Failed to secure tcp: deadline
+  has elapsed» (owner's logs, 2026-12-15; the technician's PC never got a request). Upstream asks for that exchange for
+  a connection with a switch code, which is what the demo's connect-back is; now only a token (Pro) asks. The switch
+  code is a hash of the one-time uuid and the uuid only travels over the encrypted peer connection, so nothing secret
+  goes in the clear. Checked: local hbbs 1.1.16 sends nothing for 6 s after a TCP connect; the rule's test; `cargo check`.
+  **Not run end to end on two PCs.**
 
 Persian: «ارائه دمو بدون پرسیدن از مشتری و بلافاصله شروع می‌شود.»
 

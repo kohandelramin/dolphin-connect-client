@@ -1316,6 +1316,14 @@ class DemoWiringTest(unittest.TestCase):
         end = conn.split('conn.on_close("End", true).await;', 1)[1][:300]
         self.assertIn("crate::dolphin_demo::ended();", end)
 
+    def test_the_connect_back_does_not_wait_for_a_key_exchange_our_hbbs_never_sends(self):
+        # Owner's logs 2026-12-15: «Failed to secure tcp: deadline has elapsed» 18 s into the customer's demo window,
+        # because upstream asks hbbs for a TCP key exchange for a switch code and rustdesk-server OSS never sends one.
+        client = self.read("src", "client.rs")
+        self.assertIn("crate::dolphin_demo_core::rendezvous_key_exchange(!key.is_empty(), !token.is_empty())", client)
+        self.assertEqual(client.count("crate::dolphin_demo_core::rendezvous_key_exchange("), 2)  # the punch and the relay
+        self.assertNotIn("(!token.is_empty() || !switch_code.is_empty())", client)
+
     def test_the_technician_app_is_reachable_only_while_its_demo_waits(self):
         rz = self.read("src", "rendezvous_mediator.rs")
         start_all = rz.split("pub async fn start_all() {", 1)[1].split("crate::hbbs_http::sync::start();", 1)[0]

@@ -858,7 +858,8 @@ impl Client {
         };
 
         let switch_code = interface.get_switch_code();
-        let legacy_secure = !key.is_empty() && (!token.is_empty() || !switch_code.is_empty());
+        // Dolphin Connect (demo): a switch code no longer asks hbbs for a key exchange it never sends (see the rule).
+        let legacy_secure = crate::dolphin_demo_core::rendezvous_key_exchange(!key.is_empty(), !token.is_empty());
         let carries_offer = webrtc_offerer.as_ref().and_then(|g| g.stream()).is_some();
         // Counted from before the key exchange, so the exchange spends the UDP NAT test's own
         // wait rather than replacing it: the test runs beside both.
@@ -1806,7 +1807,8 @@ impl Client {
                 .await
                 .with_context(|| "Failed to connect to rendezvous server")?;
 
-            if !key.is_empty() && (!token.is_empty() || !switch_code.is_empty()) {
+            // Dolphin Connect (demo): the same rule as `legacy_secure` in the punch (src/dolphin_demo_core.rs).
+            if crate::dolphin_demo_core::rendezvous_key_exchange(!key.is_empty(), !token.is_empty()) {
                 secure_tcp(&mut socket, key).await?;
             }
 
