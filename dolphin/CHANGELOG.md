@@ -3,9 +3,9 @@
 Versions follow SemVer (`dolphin/version.txt`; owner decision D3). Customer x64, customer x86 and technician x64 are
 released together. Each entry has a short Persian note for customers.
 
-## Unreleased — «ارائه دمو» starts at once (owner, 2026-12-13; portal ADR-0020)
+## 2.4.1 — ۲۴ آذر ۱۴۰۵ (2026-12-15) — «ارائه دمو» starts at once and connects (owner, 2026-12-13; portal ADR-0020)
 
-Customer apps (x64) and the technician app. **Not built, not run on a PC.** Checked: the std-only Rust tests of
+Customer apps (x64) and the technician app (the x86 customer app has no demo and changes only in its version). Test build run 49509445622 succeeded; **not run on two PCs before release** (owner asked to go live). Checked: the std-only Rust tests of
 `src/dolphin_demo_core.rs` (13), `cargo check --features flutter`, the Python tests (280), the Flutter tests under
 `test/dolphin/demo_test.dart` and `test/dolphin/tech_ui`.
 
