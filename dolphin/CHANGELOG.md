@@ -14,6 +14,8 @@ Customer apps (x64) and the technician app. **Not built, not run on a PC.** Chec
   first connection is consented to as before; the demo is still view only and has «پایان دمو».
 - Technician: the wording says the demo starts («دمو شروع می‌شود…», «دمو شروع شد»), not that the customer is asked.
 - The prompt's code stays, unreached.
+- Customer: the demo window's «اتصال به رایانه‌ی کارشناس برقرار نشد» / «دمو تمام شد» box paints its own light ground; on a dark
+  Windows theme its dark text was invisible on the dark dialog (owner's screenshot, 2026-12-15).
 - This does **not** change the connect-back itself: if the customer's PC cannot reach the technician's app after the
   prompt, it will not after this either (owner reported nothing showing after «دیدن» on 2.4.0).
 

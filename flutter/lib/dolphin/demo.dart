@@ -477,8 +477,9 @@ class DolphinDemoEndedView extends StatelessWidget {
   const DolphinDemoEndedView({super.key, required this.wasConnected, required this.onClose});
 
   @override
+  // Painted on its own light ground: the line and «بستن» use the light palette's ink, and the dialog this sits in is
+  // upstream's, dark on a dark Windows theme (dark ink on dark, unreadable, owner's screenshot 2026-12-15).
   Widget build(BuildContext context) => DolphinLight(
-        paint: false,
         child: Directionality(
           textDirection: TextDirection.rtl,
           child: ConstrainedBox(

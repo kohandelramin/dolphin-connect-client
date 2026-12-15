@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/dolphin/demo.dart';
+import 'package:flutter_hbb/dolphin/theme.dart' show DolphinColors;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'contrast.dart';
@@ -185,5 +186,15 @@ void main() {
     expect(closed, 1);
     await pump(tester, DolphinDemoEndedView(wasConnected: false, onClose: () {}));
     expect(find.text(kDemoNotConnected), findsOneWidget);
+  });
+
+  testWidgets('D2: the end view paints its own light ground, so its ink reads inside a dark dialog', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+        theme: ThemeData.dark(),
+        home: Scaffold(body: Center(child: DolphinDemoEndedView(wasConnected: false, onClose: () {})))));
+    final ground = find.ancestor(
+        of: find.text(kDemoNotConnected),
+        matching: find.byWidgetPredicate((w) => w is Material && w.color == DolphinColors.ground));
+    expect(ground, findsOneWidget);
   });
 }
