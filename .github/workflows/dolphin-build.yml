@@ -125,6 +125,30 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      # The windows-2022 image lost `unzip` in Git Bash (run 49498916382: "unzip: command not found"); flutter-action's
+      # setup.sh then "succeeds" without installing Flutter and the next step cannot find `flutter`. A shim over the
+      # image's own 7-Zip stands in for the one form setup.sh uses: unzip [-o] [-q] <zip> -d <dir>.
+      - name: unzip for flutter-action (the runner image no longer has it)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/shim"
+          cat > "$RUNNER_TEMP/shim/unzip" <<'SHIM'
+          #!/usr/bin/env bash
+          zip=""; dir="."
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -o|-q) ;;
+              -d) shift; dir="$1" ;;
+              *) zip="$1" ;;
+            esac
+            shift
+          done
+          [ -n "$zip" ] || { echo "unzip shim: no archive given" >&2; exit 2; }
+          "${SEVENZIP:-/c/Program Files/7-Zip/7z.exe}" x -y "-o$dir" "$zip" > /dev/null
+          SHIM
+          chmod +x "$RUNNER_TEMP/shim/unzip"
+          echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"
+
       - name: Install flutter
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
         with:
